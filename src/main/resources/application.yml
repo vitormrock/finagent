@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: finagent
+  jackson:
+    generator:
+      write-bigdecimal-as-plain: true
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
