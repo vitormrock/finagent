@@ -95,6 +95,30 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
     }
 
     @Override
+    public IncomeEntry createIncome(YearMonth yearMonth, IncomeEntry income) {
+        MonthlyBudgetJpaEntity budgetEntity = budgetJpaRepository.findByYearMonth(yearMonth.toString())
+                .orElseThrow(() -> new BudgetNotFoundException(yearMonth));
+
+        int nextSortOrder = incomeJpaRepository.findMaxSortOrderByBudgetId(budgetEntity.getId()) + 1;
+
+        IncomeJpaEntity entity = new IncomeJpaEntity(
+                income.id(),
+                budgetEntity,
+                income.description(),
+                income.amount(),
+                income.originalAmount(),
+                income.receiptDay(),
+                income.type(),
+                income.owner(),
+                income.received(),
+                income.note(),
+                nextSortOrder
+        );
+
+        return incomeJpaRepository.saveAndFlush(entity).toDomain();
+    }
+
+    @Override
     public ExpenseEntry updateExpense(ExpenseEntry expense) {
         ExpenseJpaEntity entity = expenseJpaRepository.findById(expense.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Despesa", expense.id()));
@@ -110,5 +134,25 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
 
         entity.applyUpdate(income);
         return incomeJpaRepository.saveAndFlush(entity).toDomain();
+    }
+
+    @Override
+    public YearMonth deleteExpense(String id) {
+        ExpenseJpaEntity entity = expenseJpaRepository.findWithBudgetById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Despesa", id));
+        YearMonth period = YearMonth.parse(entity.getBudget().getYearMonth());
+        expenseJpaRepository.delete(entity);
+        expenseJpaRepository.flush();
+        return period;
+    }
+
+    @Override
+    public YearMonth deleteIncome(String id) {
+        IncomeJpaEntity entity = incomeJpaRepository.findWithBudgetById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Entrada", id));
+        YearMonth period = YearMonth.parse(entity.getBudget().getYearMonth());
+        incomeJpaRepository.delete(entity);
+        incomeJpaRepository.flush();
+        return period;
     }
 }

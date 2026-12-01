@@ -22,7 +22,13 @@ public interface BudgetRepository {
 
     ExpenseEntry createExpense(YearMonth yearMonth, ExpenseEntry expense);
 
+    IncomeEntry createIncome(YearMonth yearMonth, IncomeEntry income);
+
     ExpenseEntry updateExpense(ExpenseEntry expense);
 
     IncomeEntry updateIncome(IncomeEntry income);
+
+    YearMonth deleteExpense(String id);
+
+    YearMonth deleteIncome(String id);
 }

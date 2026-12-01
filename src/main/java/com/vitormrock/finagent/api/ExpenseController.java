@@ -1,11 +1,13 @@
 package com.vitormrock.finagent.api;
 
+import com.vitormrock.finagent.domain.BudgetOverview;
 import com.vitormrock.finagent.domain.BudgetService;
 import com.vitormrock.finagent.domain.BudgetSimulatorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.YearMonth;
 
 /**
- * Controller REST enxuto para criação e atualização parcial de despesas.
+ * Controller REST enxuto para criação, atualização parcial e remoção de despesas.
  */
 @RestController
 @RequestMapping("/api/expenses")
@@ -62,5 +64,11 @@ public class ExpenseController {
                 request.note()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(ExpenseMutationResponse.fromDomain(result));
+    }
+
+    @DeleteMapping("/{id}")
+    public BudgetResponse deleteExpense(@PathVariable String id) {
+        BudgetOverview overview = budgetService.deleteExpense(id);
+        return BudgetResponse.fromDomain(overview);
     }
 }

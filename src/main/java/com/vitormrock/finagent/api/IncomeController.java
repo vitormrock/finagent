@@ -1,16 +1,24 @@
 package com.vitormrock.finagent.api;
 
+import com.vitormrock.finagent.domain.BudgetOverview;
 import com.vitormrock.finagent.domain.BudgetService;
+import com.vitormrock.finagent.domain.BudgetSimulatorService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.YearMonth;
+
 /**
- * Controller REST enxuto para atualização parcial de entradas financeiras.
+ * Controller REST enxuto para criação, atualização parcial e remoção de entradas financeiras.
  */
 @RestController
 @RequestMapping("/api/incomes")
@@ -36,5 +44,29 @@ public class IncomeController {
                 request.note()
         );
         return IncomeMutationResponse.fromDomain(result);
+    }
+
+    @PostMapping
+    public ResponseEntity<IncomeMutationResponse> createIncome(@Valid @RequestBody CreateIncomeRequest request) {
+        YearMonth targetPeriod = request.yearMonth() != null
+                ? request.yearMonth()
+                : BudgetSimulatorService.DEFAULT_REFERENCE_PERIOD;
+
+        BudgetService.IncomeMutationResult result = budgetService.createIncome(
+                targetPeriod,
+                request.description(),
+                request.amount(),
+                request.type(),
+                request.owner(),
+                Boolean.TRUE.equals(request.received()),
+                request.note()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(IncomeMutationResponse.fromDomain(result));
+    }
+
+    @DeleteMapping("/{id}")
+    public BudgetResponse deleteIncome(@PathVariable String id) {
+        BudgetOverview overview = budgetService.deleteIncome(id);
+        return BudgetResponse.fromDomain(overview);
     }
 }

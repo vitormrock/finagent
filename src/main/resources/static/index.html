@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>FinAgent — Controle Unificado 11/26</title>
 
+  <!-- PWA & Mobile Meta Tags -->
+  <meta name="description" content="Controle financeiro unificado 50/50 com simuladores e Consultor IA." />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinAgent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -716,47 +728,28 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- ========================================================= -->
-  <!-- LÓGICA DA APLICAÇÃO + INTEGRAÇÃO GEMINI API               -->
+  <!-- LÓGICA DA APLICAÇÃO CONECTADA À API REST + PWA            -->
   <!-- ========================================================= -->
   <script>
+    const BUDGET_PERIOD = '2026-11';
+
     // =========================================================================
-    // 1. ESTADO INICIAL PRÉ-CARREGADO (MÊS 11/26)
+    // 1. ESTADO CENTRALIZADO (CARREGADO VIA API REST DO BACKEND JAVA 21)
     // =========================================================================
     const state = {
+      yearMonth: BUDGET_PERIOD,
       activeTab: 'painel',
       projectWithout3Installments: false,
       buyScope: 'minha_parte', // 'minha_parte' | 'unificado'
       modalType: 'expense',
       editingId: null,
-      incomes: [
-        { id: 'inc-1', label: 'Dia 28: Mãe (Entrada 1)', amount: 300.00, note: 'De R$ 900,00 — desconto banco', checked: true, owner: 'mae' },
-        { id: 'inc-2', label: 'Dia 28: Mãe (Entrada 2)', amount: 650.00, note: '', checked: false, owner: 'mae' },
-        { id: 'inc-3', label: 'Dia 01: Meu Salário', amount: 2100.00, note: '', checked: false, owner: 'eu' },
-        { id: 'inc-4', label: 'Dia 01: Mãe (Salário)', amount: 2000.00, note: '', checked: false, owner: 'mae' },
-        { id: 'inc-5', label: 'Dia 05: Mãe (Extra)', amount: 500.00, note: '', checked: false, owner: 'mae' },
-        { id: 'inc-6', label: 'Benefício: Vale Alimentação', amount: 500.00, note: 'Cobre 100% da comida', checked: true, owner: 'va' },
-      ],
-      expenses: [
-        // Moradia, Educação & Essenciais
-        { id: 'exp-1', category: 'Moradia, Educação & Essenciais', label: 'Aluguel', amount: 2300.00, note: 'Minha conta', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-2', category: 'Moradia, Educação & Essenciais', label: 'Comida / Mercado', amount: 500.00, note: '100% coberto pelo VA', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-3', category: 'Moradia, Educação & Essenciais', label: 'Luz (Energia)', amount: 300.00, note: 'Editável — clique no valor', checked: false, simulavel: false, scope: 'unificado', highlightEdit: true },
-        { id: 'exp-4', category: 'Moradia, Educação & Essenciais', label: 'Faculdade', amount: 215.18, note: '', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-5', category: 'Moradia, Educação & Essenciais', label: 'Internet', amount: 120.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-6', category: 'Moradia, Educação & Essenciais', label: 'TIM (Celular)', amount: 48.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
-
-        // Saúde, Rotina & Assinaturas
-        { id: 'exp-7', category: 'Saúde, Rotina & Assinaturas', label: 'Academia', amount: 158.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-8', category: 'Saúde, Rotina & Assinaturas', label: 'Dentista (Mãe)', amount: 140.00, note: 'Conta mãe', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-9', category: 'Saúde, Rotina & Assinaturas', label: 'Barbeiro', amount: 120.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-10', category: 'Saúde, Rotina & Assinaturas', label: 'YouTube Premium / Gemini', amount: 36.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
-
-        // Compras & Parcelamentos
-        { id: 'exp-11', category: 'Compras & Parcelamentos', label: 'Stela (Mãe)', amount: 250.00, note: 'Parcela 4x', checked: false, simulavel: true, scope: 'unificado' },
-        { id: 'exp-12', category: 'Compras & Parcelamentos', label: 'Roupa Stella', amount: 185.00, note: 'Parcela 9x', checked: false, simulavel: false, scope: 'unificado' },
-        { id: 'exp-13', category: 'Compras & Parcelamentos', label: 'Joia Tia Carla', amount: 149.90, note: '', checked: false, simulavel: true, scope: 'unificado' },
-        { id: 'exp-14', category: 'Compras & Parcelamentos', label: 'Boticário', amount: 90.00, note: 'Parcela 2x', checked: false, simulavel: true, scope: 'unificado' },
-      ],
+      loading: true,
+      incomes: [],
+      expenses: [],
+      serverTotals: null,
+      serverFoodVoucher: null,
+      serverSplit: null,
+      serverProjection: null,
       chatHistory: []
     };
 
@@ -766,8 +759,13 @@
       'Compras & Parcelamentos'
     ];
 
+    let buySimTimer = null;
+    let buySimReqSeq = 0;
+    let futureSimTimer = null;
+    let futureSimReqSeq = 0;
+
     // =========================================================================
-    // 2. UTILITÁRIOS DE FORMATAÇÃO E CÁLCULO
+    // 2. UTILITÁRIOS DE FORMATAÇÃO, MAPEAMENTO E HTTP (FETCH)
     // =========================================================================
     const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -779,7 +777,6 @@
       if (typeof str === 'number') return str;
       if (!str) return 0;
       const cleaned = String(str).replace(/[^\d,.-]/g, '').trim();
-      // Trata formato brasileiro (1.250,50) ou decimal simples (268.50)
       if (cleaned.includes(',') && cleaned.includes('.')) {
         return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
       }
@@ -789,54 +786,191 @@
       return parseFloat(cleaned) || 0;
     }
 
+    function roundCents(val) {
+      return Math.round((Number(val) || 0) * 100) / 100;
+    }
+
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
     }
 
+    function mapCategoryLabelToEnum(groupLabel, description = '') {
+      if (groupLabel === 'Moradia, Educação & Essenciais') {
+        if (/comida|mercado|alimenta|feira|padaria|açougue|supermercado/i.test(description)) {
+          return 'ALIMENTACAO';
+        }
+        return 'MORADIA_ESSENCIAIS';
+      }
+      if (groupLabel === 'Saúde, Rotina & Assinaturas') {
+        return 'SAUDE_ROTINA';
+      }
+      return 'COMPRAS_PARCELAMENTOS';
+    }
+
+    function mapScopeUiToEnum(scopeUi) {
+      return scopeUi === 'minha_parte' ? 'USER_SHARE' : 'UNIFIED';
+    }
+
+    function mapIncomeFromApi(dto) {
+      return {
+        id: dto.id,
+        label: dto.description,
+        amount: Number(dto.amount),
+        originalAmount: dto.originalAmount != null ? Number(dto.originalAmount) : null,
+        receiptDay: dto.receiptDay,
+        type: dto.type,
+        ownerEnum: dto.owner,
+        owner: dto.type === 'FOOD_VOUCHER' ? 'va' : (dto.owner === 'USER' ? 'eu' : 'mae'),
+        checked: Boolean(dto.received),
+        note: dto.note || '',
+        custom: !/^inc-[1-6]$/.test(dto.id)
+      };
+    }
+
+    function mapExpenseFromApi(dto) {
+      return {
+        id: dto.id,
+        label: dto.description,
+        amount: Number(dto.amount),
+        categoryEnum: dto.category,
+        category: dto.groupLabel,
+        scopeEnum: dto.scope,
+        scope: dto.scope === 'USER_SHARE' ? 'minha_parte' : 'unificado',
+        checked: Boolean(dto.paid),
+        simulavel: Boolean(dto.excludeInProjection),
+        note: dto.note || '',
+        highlightEdit: dto.id === 'exp-3' || String(dto.description || '').toLowerCase().includes('luz'),
+        custom: !/^exp-(1[0-4]|[1-9])$/.test(dto.id)
+      };
+    }
+
+    async function apiRequest(url, options = {}) {
+      const headers = {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      };
+      const response = await fetch(url, { ...options, headers });
+      if (!response.ok) {
+        let errMsg = `Erro HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          if (errJson && errJson.message) errMsg = errJson.message;
+        } catch (_) {
+          // Mantém mensagem HTTP padrão
+        }
+        throw new Error(errMsg);
+      }
+      return response.json();
+    }
+
+    function applyBudgetResponse(data) {
+      state.yearMonth = data.yearMonth || BUDGET_PERIOD;
+      state.incomes = (data.incomes || []).map(mapIncomeFromApi);
+      state.expenses = (data.expenses || []).map(mapExpenseFromApi);
+      state.serverTotals = data.totals;
+      state.serverFoodVoucher = data.foodVoucher;
+      state.serverSplit = data.split;
+      state.serverProjection = data.projection;
+      state.loading = false;
+    }
+
+    function applyMutationSummary(data) {
+      state.yearMonth = data.yearMonth || state.yearMonth;
+      state.serverTotals = data.totals;
+      state.serverFoodVoucher = data.foodVoucher;
+      state.serverSplit = data.split;
+      state.serverProjection = data.projection;
+
+      if (data.expense) {
+        const mapped = mapExpenseFromApi(data.expense);
+        const idx = state.expenses.findIndex(e => e.id === mapped.id);
+        if (idx >= 0) {
+          state.expenses[idx] = mapped;
+        } else {
+          state.expenses.push(mapped);
+        }
+      }
+
+      if (data.income) {
+        const mapped = mapIncomeFromApi(data.income);
+        const idx = state.incomes.findIndex(i => i.id === mapped.id);
+        if (idx >= 0) {
+          state.incomes[idx] = mapped;
+        } else {
+          state.incomes.push(mapped);
+        }
+      }
+    }
+
+    async function loadBudgetFromServer() {
+      try {
+        const data = await apiRequest(`/api/budget/${BUDGET_PERIOD}`);
+        applyBudgetResponse(data);
+        renderAll();
+        initChatWelcome();
+      } catch (err) {
+        state.loading = false;
+        showToast(`Falha ao carregar orçamento: ${err.message}`, 'info');
+      }
+    }
+
     /**
-     * Calcula todos os totais financeiros em tempo real (BudgetCalculatorService)
+     * Consolida os valores vindos do cálculo BigDecimal do servidor para exibição no UI
      */
     function computeTotals(ignoreSimulaveis = state.projectWithout3Installments) {
-      const totalIncome = state.incomes.reduce((acc, item) => acc + item.amount, 0);
-      const vaIncome = state.incomes.filter(i => i.owner === 'va').reduce((a, b) => a + b.amount, 0);
-      const cashIncome = totalIncome - vaIncome;
+      const totalIncome = Number(state.serverTotals?.totalIncome || 0);
+      const vaIncome = Number(state.serverTotals?.foodVoucherIncome || 0);
+      const cashIncome = Number(state.serverTotals?.cashIncome || 0);
+      const simulaveisSum = Number(state.serverProjection?.excludedInstallmentsTotal || 0);
+      const halfGain = Number(state.serverProjection?.monthlyGainPerPerson || (simulaveisSum / 2));
 
       const activeExpenses = state.expenses.filter(e => !(ignoreSimulaveis && e.simulavel));
-      const unifiedExpenses = activeExpenses
-        .filter(e => e.scope !== 'minha_parte')
-        .reduce((acc, item) => acc + item.amount, 0);
       const myPersonalExpenses = activeExpenses
         .filter(e => e.scope === 'minha_parte')
         .reduce((acc, item) => acc + item.amount, 0);
 
-      const totalExpenses = unifiedExpenses + myPersonalExpenses;
-      const freeBalanceTotal = totalIncome - totalExpenses;
+      if (ignoreSimulaveis && state.serverProjection) {
+        const totalExpenses = Number(state.serverProjection.projectedExpenses || 0);
+        const freeBalanceTotal = Number(state.serverProjection.projectedFreeBalance || 0);
+        const myShare = Number(state.serverProjection.projectedUserShare || 0);
+        const momShare = Number(state.serverProjection.projectedMotherShare || 0);
+        const commitmentPct = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
 
-      // Sobra unificada dividida 50/50; gastos marcados como "minha_parte" abatem apenas da sua metade
-      const unifiedFreeBalance = totalIncome - unifiedExpenses;
-      const momShare = unifiedFreeBalance / 2;
-      const myShare = (unifiedFreeBalance / 2) - myPersonalExpenses;
+        return {
+          totalIncome,
+          vaIncome,
+          cashIncome,
+          myPersonalExpenses,
+          totalExpenses,
+          freeBalanceTotal,
+          momShare,
+          myShare,
+          simulaveisSum,
+          halfGain,
+          commitmentPct
+        };
+      }
 
-      // Soma dos itens simuláveis para exibir ganho
-      const simulaveisSum = state.expenses
-        .filter(e => e.simulavel)
-        .reduce((acc, item) => acc + item.amount, 0);
-
-      const commitmentPct = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
+      const totalExpenses = Number(state.serverTotals?.totalExpenses || 0);
+      const freeBalanceTotal = Number(state.serverTotals?.freeBalance || 0);
+      const myShare = Number(state.serverSplit?.userShare || 0);
+      const momShare = Number(state.serverSplit?.motherShare || 0);
+      const commitmentPct = Number(state.serverTotals?.commitmentPercentage || 0);
 
       return {
         totalIncome,
         vaIncome,
         cashIncome,
-        unifiedExpenses,
         myPersonalExpenses,
         totalExpenses,
         freeBalanceTotal,
         momShare,
         myShare,
         simulaveisSum,
+        halfGain,
         commitmentPct
       };
     }
@@ -861,17 +995,113 @@
     }
 
     // =========================================================================
-    // 3. NAVEGAÇÃO POR ABAS
+    // 3. OPERAÇÕES REST DE MUTAÇÃO (PATCH / POST / DELETE)
+    // =========================================================================
+    async function patchExpenseOnServer(id, payload, successMessage = null) {
+      try {
+        const data = await apiRequest(`/api/expenses/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload)
+        });
+        applyMutationSummary(data);
+        renderAll();
+        if (successMessage) showToast(successMessage);
+        return data;
+      } catch (err) {
+        showToast(err.message, 'info');
+        throw err;
+      }
+    }
+
+    async function patchIncomeOnServer(id, payload, successMessage = null) {
+      try {
+        const data = await apiRequest(`/api/incomes/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload)
+        });
+        applyMutationSummary(data);
+        renderAll();
+        if (successMessage) showToast(successMessage);
+        return data;
+      } catch (err) {
+        showToast(err.message, 'info');
+        throw err;
+      }
+    }
+
+    async function createExpenseOnServer({ description, amount, categoryLabel, scopeUi, note = '' }) {
+      try {
+        const payload = {
+          yearMonth: state.yearMonth,
+          description,
+          amount: roundCents(amount),
+          category: mapCategoryLabelToEnum(categoryLabel, description),
+          scope: mapScopeUiToEnum(scopeUi),
+          paid: false,
+          excludeInProjection: false,
+          note
+        };
+        const data = await apiRequest('/api/expenses', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        applyMutationSummary(data);
+        renderAll();
+        return data;
+      } catch (err) {
+        showToast(err.message, 'info');
+        throw err;
+      }
+    }
+
+    async function createIncomeOnServer({ description, amount, note = '' }) {
+      try {
+        const payload = {
+          yearMonth: state.yearMonth,
+          description,
+          amount: roundCents(amount),
+          type: 'CASH',
+          owner: 'USER',
+          received: false,
+          note
+        };
+        const data = await apiRequest('/api/incomes', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        applyMutationSummary(data);
+        renderAll();
+        return data;
+      } catch (err) {
+        showToast(err.message, 'info');
+        throw err;
+      }
+    }
+
+    async function deleteItemOnServer(type, item) {
+      const endpoint = type === 'income'
+        ? `/api/incomes/${encodeURIComponent(item.id)}`
+        : `/api/expenses/${encodeURIComponent(item.id)}`;
+      try {
+        const data = await apiRequest(endpoint, { method: 'DELETE' });
+        applyBudgetResponse(data);
+        renderAll();
+        showToast(`"${item.label}" removido`, 'info');
+      } catch (err) {
+        showToast(err.message, 'info');
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO POR ABAS
     // =========================================================================
     function setActiveTab(tabName) {
       state.activeTab = tabName;
 
-      // Alterna seções
       document.querySelectorAll('.tab-section').forEach(sec => {
         sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
       });
 
-      // Atualiza botões Desktop
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
@@ -879,7 +1109,6 @@
           : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 border border-transparent transition-all';
       });
 
-      // Atualiza botões Mobile
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
@@ -887,19 +1116,17 @@
           : 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition';
       });
 
-      // Re-renderiza aba específica se necessário
-      if (tabName === 'comprar') updateBuySimulator();
-      if (tabName === 'futuro') updateFutureSimulator();
+      if (tabName === 'comprar') updateBuySimulator(true);
+      if (tabName === 'futuro') updateFutureSimulator(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 4. RENDERIZAÇÃO DO PAINEL & CONTAS
+    // 5. RENDERIZAÇÃO DO PAINEL & CONTAS
     // =========================================================================
     function renderAll() {
       const totals = computeTotals();
 
-      // KPIs Principais
       document.getElementById('kpi-income').textContent = formatBRL(totals.totalIncome);
       document.getElementById('kpi-income-sub').textContent = `${formatBRL(totals.cashIncome)} dinheiro + ${formatBRL(totals.vaIncome)} VA`;
 
@@ -912,7 +1139,6 @@
       const freePct = Math.max(0, 100 - totals.commitmentPct);
       document.getElementById('kpi-balance-sub').textContent = `${freePct.toFixed(1).replace('.', ',')}% livre para divisão`;
 
-      // Hero Divisão 50/50 + Sidebar
       document.getElementById('hero-my-share').textContent = formatBRL(totals.myShare);
       document.getElementById('hero-mom-share').textContent = formatBRL(totals.momShare);
       document.getElementById('sidebar-my-share').textContent = formatBRL(totals.myShare);
@@ -925,11 +1151,10 @@
         myNoteEl.textContent = '50% da sobra unificada do mês';
       }
 
-      // Badges de Modo Projeção
       const projBadge = document.getElementById('projection-badge');
       const myDiffEl = document.getElementById('hero-my-diff');
       const momDiffEl = document.getElementById('hero-mom-diff');
-      const halfGain = totals.simulaveisSum / 2;
+      const halfGain = totals.halfGain;
 
       document.getElementById('projection-desc').innerHTML =
         `Simula o alívio mensal de <span class="text-indigo-300 font-medium tabular-nums">${formatBRL(totals.simulaveisSum)}</span> (+${formatBRL(halfGain)} para cada um).`;
@@ -946,20 +1171,18 @@
         momDiffEl.classList.add('hidden');
       }
 
-      // Contador de contas pagas
       const paidCount = state.expenses.filter(e => e.checked).length;
       document.getElementById('paid-progress-label').textContent = `${paidCount}/${state.expenses.length} contas pagas`;
 
       renderLists();
-      updateBuySimulator();
-      updateFutureSimulator();
+      updateBuySimulator(true);
+      updateFutureSimulator(true);
     }
 
     function renderLists() {
       const container = document.getElementById('lists-container');
       container.innerHTML = '';
 
-      // 1) Bloco de Entradas
       const incTotal = state.incomes.reduce((a, b) => a + b.amount, 0);
       const incReceived = state.incomes.filter(i => i.checked).reduce((a, b) => a + b.amount, 0);
       container.appendChild(createGroupCard({
@@ -971,7 +1194,6 @@
         type: 'income'
       }));
 
-      // 2) Blocos de Despesas por Categoria
       EXPENSE_CATEGORIES.forEach(cat => {
         const items = state.expenses.filter(e => e.category === cat);
         const activeSum = items
@@ -1017,7 +1239,6 @@
         const row = document.createElement('div');
         row.className = `px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 transition ${isSimulatedOut ? 'opacity-40 bg-indigo-950/15' : 'hover:bg-zinc-800/30'}`;
 
-        // Esquerda: Checkbox + Texto + Tags
         const left = document.createElement('div');
         left.className = 'flex items-start gap-3 min-w-0 flex-1';
 
@@ -1032,9 +1253,18 @@
         checkboxBtn.innerHTML = item.checked
           ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
           : '';
-        checkboxBtn.addEventListener('click', () => {
-          item.checked = !item.checked;
-          renderAll();
+        checkboxBtn.addEventListener('click', async () => {
+          checkboxBtn.disabled = true;
+          const nextChecked = !item.checked;
+          try {
+            if (type === 'income') {
+              await patchIncomeOnServer(item.id, { received: nextChecked });
+            } else {
+              await patchExpenseOnServer(item.id, { paid: nextChecked });
+            }
+          } finally {
+            checkboxBtn.disabled = false;
+          }
         });
 
         const info = document.createElement('div');
@@ -1059,7 +1289,6 @@
         left.appendChild(checkboxBtn);
         left.appendChild(info);
 
-        // Direita: Valor editável inline + botão excluir (para itens novos)
         const right = document.createElement('div');
         right.className = 'flex items-center gap-2 shrink-0';
 
@@ -1079,14 +1308,24 @@
 
           editForm.appendChild(input);
           editForm.appendChild(saveBtn);
-          editForm.addEventListener('submit', (ev) => {
+          editForm.addEventListener('submit', async (ev) => {
             ev.preventDefault();
-            const parsed = parseBRLInput(input.value);
-            if (parsed >= 0) {
-              item.amount = Math.round(parsed * 100) / 100;
-              showToast(`${item.label} atualizado para ${formatBRL(item.amount)}`);
-            }
+            const parsed = roundCents(parseBRLInput(input.value));
             state.editingId = null;
+            if (parsed >= 0 && parsed !== item.amount) {
+              saveBtn.disabled = true;
+              const msg = `${item.label} atualizado para ${formatBRL(parsed)}`;
+              try {
+                if (type === 'income') {
+                  await patchIncomeOnServer(item.id, { amount: parsed }, msg);
+                } else {
+                  await patchExpenseOnServer(item.id, { amount: parsed }, msg);
+                }
+                return;
+              } catch (_) {
+                // Erro já tratado no helper
+              }
+            }
             renderAll();
           });
 
@@ -1124,15 +1363,7 @@
             delBtn.title = 'Remover lançamento';
             delBtn.className = 'p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition';
             delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
-            delBtn.addEventListener('click', () => {
-              if (type === 'income') {
-                state.incomes = state.incomes.filter(x => x.id !== item.id);
-              } else {
-                state.expenses = state.expenses.filter(x => x.id !== item.id);
-              }
-              showToast(`"${item.label}" removido`, 'info');
-              renderAll();
-            });
+            delBtn.addEventListener('click', () => deleteItemOnServer(type, item));
             right.appendChild(delBtn);
           }
         }
@@ -1146,7 +1377,7 @@
     }
 
     // =========================================================================
-    // 5. ABA 2: POSSO COMPRAR?
+    // 6. ABA 2: POSSO COMPRAR? (POST /api/simulate/purchase)
     // =========================================================================
     function updateBuyScopeButtons() {
       const btnMinha = document.getElementById('scope-minha');
@@ -1159,19 +1390,44 @@
       btnUnif.className = state.buyScope === 'unificado' ? activeCls : inactiveCls;
     }
 
-    function updateBuySimulator() {
-      updateBuyScopeButtons();
-      const totals = computeTotals();
-      const rawVal = document.getElementById('buy-value').value;
-      const value = parseBRLInput(rawVal);
-
+    function resetBuySimulatorIdle() {
+      const totals = computeTotals(false);
       const isMyHalf = state.buyScope === 'minha_parte';
       const baseBalance = isMyHalf ? totals.myShare : totals.freeBalanceTotal;
-      const impactOnMe = isMyHalf ? value : value / 2;
-      const afterBalance = baseBalance - value;
-      const pct = baseBalance > 0 ? (value / baseBalance) * 100 : (value > 0 ? 100 : 0);
 
       document.getElementById('buy-before').textContent = formatBRL(baseBalance);
+      const afterEl = document.getElementById('buy-after');
+      afterEl.textContent = formatBRL(baseBalance);
+      afterEl.className = 'text-lg font-bold text-zinc-300 tabular-nums mt-1';
+
+      document.getElementById('buy-percent').textContent = '0,0%';
+      const bar = document.getElementById('buy-bar');
+      bar.style.width = '0%';
+      bar.className = 'h-full rounded-full bg-zinc-600 transition-all duration-300';
+
+      const pill = document.getElementById('buy-status-pill');
+      pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300';
+      pill.textContent = 'Digite um valor';
+
+      document.getElementById('buy-status-message').textContent =
+        'Informe o valor da compra ao lado para simular instantaneamente o impacto na sua sobra livre.';
+
+      document.getElementById('buy-extra-note').textContent = isMyHalf
+        ? `Simulando sobre a sua metade livre (${formatBRL(totals.myShare)}).`
+        : `Simulando sobre o caixa unificado (${formatBRL(totals.freeBalanceTotal)}).`;
+
+      document.getElementById('buy-verdict-card').className =
+        'lg:col-span-6 rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 flex flex-col justify-between transition-colors';
+      document.getElementById('btn-confirm-buy').disabled = true;
+    }
+
+    function renderBuySimulationResult(res) {
+      const pct = Number(res.compromisedPercentage || 0);
+      const afterBalance = Number(res.balanceAfter || 0);
+      const isMyHalf = res.scope === 'USER_SHARE';
+      const impactEach = Number(res.purchaseAmount || 0) / 2;
+
+      document.getElementById('buy-before').textContent = formatBRL(res.balanceBefore);
       const afterEl = document.getElementById('buy-after');
       afterEl.textContent = formatBRL(afterBalance);
 
@@ -1182,37 +1438,19 @@
       const pill = document.getElementById('buy-status-pill');
       const msg = document.getElementById('buy-status-message');
       const extra = document.getElementById('buy-extra-note');
-      const confirmBtn = document.getElementById('btn-confirm-buy');
       const card = document.getElementById('buy-verdict-card');
+      document.getElementById('btn-confirm-buy').disabled = false;
 
-      if (!value || value <= 0) {
-        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300';
-        pill.textContent = 'Digite um valor';
-        msg.textContent = 'Informe o valor da compra ao lado para simular instantaneamente o impacto na sua sobra livre.';
-        extra.textContent = isMyHalf
-          ? `Simulando sobre a sua metade livre (${formatBRL(totals.myShare)}).`
-          : `Simulando sobre o caixa unificado (${formatBRL(totals.freeBalanceTotal)}).`;
-        bar.className = 'h-full rounded-full bg-zinc-600 transition-all duration-300';
-        afterEl.className = 'text-lg font-bold text-zinc-300 tabular-nums mt-1';
-        card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 flex flex-col justify-between transition-colors';
-        confirmBtn.disabled = true;
-        return;
-      }
-
-      confirmBtn.disabled = false;
-
-      if (afterBalance < 0 || pct > 50) {
-        // Vermelho = Aperta o mês
+      if (res.semaphore === 'DANGER') {
         pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35';
         pill.textContent = 'Aperta o mês';
         msg.textContent = afterBalance < 0
           ? `Essa compra estoura o saldo disponível em ${formatBRL(Math.abs(afterBalance))}. Melhor adiar ou parcelar.`
-          : `Consome mais de metade da sobra (${pct.toFixed(1).replace('.', ',')}%). Só avance se for prioridade real.`;
+          : `${res.recommendation} (${pct.toFixed(1).replace('.', ',')}% da sobra).`;
         bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
         afterEl.className = 'text-lg font-bold text-rose-400 tabular-nums mt-1';
         card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-rose-500/35 p-5 flex flex-col justify-between transition-colors';
-      } else if (pct > 20) {
-        // Amarelo = Atenção
+      } else if (res.semaphore === 'CAUTION') {
         pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
         pill.textContent = 'Atenção';
         msg.textContent = `Cabe no orçamento, mas usa ${pct.toFixed(1).replace('.', ',')}% da sobra. Ainda restam ${formatBRL(afterBalance)} livres.`;
@@ -1220,7 +1458,6 @@
         afterEl.className = 'text-lg font-bold text-amber-300 tabular-nums mt-1';
         card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-amber-500/35 p-5 flex flex-col justify-between transition-colors';
       } else {
-        // Verde = Tranquilo
         pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
         pill.textContent = 'Tranquilo';
         msg.textContent = `Compra super saudável! Compromete apenas ${pct.toFixed(1).replace('.', ',')}% da sobra e mantém o mês folgado.`;
@@ -1230,41 +1467,68 @@
       }
 
       extra.textContent = isMyHalf
-        ? `A parte da sua mãe (${formatBRL(totals.momShare)}) permanece intacta.`
-        : `Dividido entre os dois: impacto de ${formatBRL(impactOnMe)} para você e ${formatBRL(impactOnMe)} para sua mãe.`;
+        ? `A parte da sua mãe (${formatBRL(res.newMotherShare)}) permanece intacta.`
+        : `Dividido entre os dois: impacto de ${formatBRL(impactEach)} para você e ${formatBRL(impactEach)} para sua mãe.`;
+    }
+
+    function updateBuySimulator(immediate = false) {
+      updateBuyScopeButtons();
+      const rawVal = document.getElementById('buy-value').value;
+      const value = roundCents(parseBRLInput(rawVal));
+
+      clearTimeout(buySimTimer);
+      if (!value || value <= 0 || state.loading) {
+        buySimReqSeq++;
+        resetBuySimulatorIdle();
+        return;
+      }
+
+      const seq = ++buySimReqSeq;
+      const runFetch = async () => {
+        try {
+          const desc = document.getElementById('buy-desc').value.trim() || 'Compra simulada';
+          const res = await apiRequest('/api/simulate/purchase', {
+            method: 'POST',
+            body: JSON.stringify({
+              yearMonth: state.yearMonth,
+              description: desc,
+              amount: value,
+              scope: mapScopeUiToEnum(state.buyScope)
+            })
+          });
+          if (seq === buySimReqSeq) {
+            renderBuySimulationResult(res);
+          }
+        } catch (err) {
+          if (seq === buySimReqSeq) {
+            showToast(err.message, 'info');
+          }
+        }
+      };
+
+      if (immediate) {
+        runFetch();
+      } else {
+        buySimTimer = setTimeout(runFetch, 120);
+      }
     }
 
     // =========================================================================
-    // 6. ABA 3: SIMULADOR DE FUTURO
+    // 7. ABA 3: SIMULADOR DE FUTURO (POST /api/simulate/salary)
     // =========================================================================
-    function updateFutureSimulator() {
-      const todayTotals = computeTotals(false);
+    function renderFutureSimulationResult(res, effectiveMomDisplay) {
+      document.getElementById('fut-my-salary-val').textContent = formatBRL(res.simulatedUserSalary);
+      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomDisplay);
 
-      const myFutureSalary = parseFloat(document.getElementById('slider-my-salary').value) || 2100;
-      const momFutureIncome = parseFloat(document.getElementById('slider-mom-income').value) || 3450;
-      const noBankDiscount = document.getElementById('fut-no-bank-discount').checked;
-      const noInstallments = document.getElementById('fut-no-installments').checked;
+      const todayBalance = Number(res.currentFreeBalance || 0);
+      const futureBalance = Number(res.simulatedFreeBalance || 0);
+      const todayEach = Number(res.currentUserShare || 0);
+      const futureEach = Number(res.simulatedUserShare || 0);
+      const totalDelta = Number(res.totalExtraGain || 0);
+      const myDelta = Number(res.userExtraGain || 0);
 
-      const bankBonus = noBankDiscount ? 600 : 0;
-      const effectiveMomIncome = momFutureIncome + bankBonus;
-
-      document.getElementById('fut-my-salary-val').textContent = formatBRL(myFutureSalary);
-      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomIncome);
-
-      const futureTotalIncome = myFutureSalary + effectiveMomIncome + todayTotals.vaIncome;
-      const futureExpenses = noInstallments
-        ? todayTotals.totalExpenses - todayTotals.simulaveisSum
-        : todayTotals.totalExpenses;
-
-      const futureFreeBalance = futureTotalIncome - futureExpenses;
-      const futureEach = futureFreeBalance / 2;
-      const todayEach = todayTotals.freeBalanceTotal / 2;
-
-      const totalDelta = futureFreeBalance - todayTotals.freeBalanceTotal;
-      const myDelta = Math.max(0, futureEach - todayEach);
-
-      document.getElementById('fut-today-balance').textContent = formatBRL(todayTotals.freeBalanceTotal);
-      document.getElementById('fut-future-balance').textContent = formatBRL(futureFreeBalance);
+      document.getElementById('fut-today-balance').textContent = formatBRL(todayBalance);
+      document.getElementById('fut-future-balance').textContent = formatBRL(futureBalance);
       document.getElementById('fut-today-each').textContent = formatBRL(todayEach);
       document.getElementById('fut-future-each').textContent = formatBRL(futureEach);
 
@@ -1275,30 +1539,77 @@
         ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold tabular-nums'
         : 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold tabular-nums';
 
-      // Barras proporcionais
-      const maxBar = Math.max(todayTotals.freeBalanceTotal, futureFreeBalance, 1);
-      document.getElementById('fut-bar-today').style.width = `${Math.max(4, (todayTotals.freeBalanceTotal / maxBar) * 100)}%`;
-      document.getElementById('fut-bar-future').style.width = `${Math.max(4, (futureFreeBalance / maxBar) * 100)}%`;
+      const maxBar = Math.max(todayBalance, futureBalance, 1);
+      document.getElementById('fut-bar-today').style.width = `${Math.max(4, (todayBalance / maxBar) * 100)}%`;
+      document.getElementById('fut-bar-future').style.width = `${Math.max(4, (futureBalance / maxBar) * 100)}%`;
 
-      // Alocação 50 / 30 / 20 sobre a sua metade do ganho extra (ou sobre a sobra futura se não houver ganho)
-      const baseForPlan = myDelta > 0 ? myDelta : Math.max(0, futureEach);
+      const alloc = res.allocation503020 || {};
       const subtitleEl = document.getElementById('fut-alloc-subtitle');
-      subtitleEl.textContent = myDelta > 0
-        ? `Baseado nos +${formatBRL(myDelta)} extras da sua parte (50%) todo mês:`
-        : `Aumente o slider para ver a alocação do ganho extra (mostrando sobre ${formatBRL(baseForPlan)}):`;
 
-      const p50 = baseForPlan * 0.5;
-      const p30 = baseForPlan * 0.3;
-      const p20 = baseForPlan * 0.2;
+      if (myDelta > 0) {
+        subtitleEl.textContent = `Baseado nos +${formatBRL(myDelta)} extras da sua parte (50%) todo mês:`;
+        document.getElementById('alloc-50').textContent = `${formatBRL(alloc.emergencyReserve50)}/mês`;
+        document.getElementById('alloc-50-year').textContent = `Em 12 meses: ${formatBRL(alloc.emergencyReserveAnnual)} guardados (sem contar juros)`;
+        document.getElementById('alloc-30').textContent = `${formatBRL(alloc.goalsAndInstallments30)}/mês`;
+        document.getElementById('alloc-20').textContent = `${formatBRL(alloc.leisure20)}/mês`;
+      } else {
+        const fallbackBase = Math.max(0, futureEach);
+        const p50 = fallbackBase * 0.5;
+        subtitleEl.textContent = `Aumente o slider para ver a alocação do ganho extra (mostrando sobre ${formatBRL(fallbackBase)}):`;
+        document.getElementById('alloc-50').textContent = `${formatBRL(p50)}/mês`;
+        document.getElementById('alloc-50-year').textContent = `Em 12 meses: ${formatBRL(p50 * 12)} guardados (sem contar juros)`;
+        document.getElementById('alloc-30').textContent = `${formatBRL(fallbackBase * 0.3)}/mês`;
+        document.getElementById('alloc-20').textContent = `${formatBRL(fallbackBase * 0.2)}/mês`;
+      }
+    }
 
-      document.getElementById('alloc-50').textContent = `${formatBRL(p50)}/mês`;
-      document.getElementById('alloc-50-year').textContent = `Em 12 meses: ${formatBRL(p50 * 12)} guardados (sem contar juros)`;
-      document.getElementById('alloc-30').textContent = `${formatBRL(p30)}/mês`;
-      document.getElementById('alloc-20').textContent = `${formatBRL(p20)}/mês`;
+    function updateFutureSimulator(immediate = false) {
+      const myFutureSalary = roundCents(parseFloat(document.getElementById('slider-my-salary').value) || 2100);
+      const momFutureIncome = roundCents(parseFloat(document.getElementById('slider-mom-income').value) || 3450);
+      const noBankDiscount = document.getElementById('fut-no-bank-discount').checked;
+      const noInstallments = document.getElementById('fut-no-installments').checked;
+
+      const bankBonus = noBankDiscount ? 600 : 0;
+      const effectiveMomDisplay = momFutureIncome + bankBonus;
+      document.getElementById('fut-my-salary-val').textContent = formatBRL(myFutureSalary);
+      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomDisplay);
+
+      if (state.loading) return;
+
+      clearTimeout(futureSimTimer);
+      const seq = ++futureSimReqSeq;
+
+      const runFetch = async () => {
+        try {
+          const res = await apiRequest('/api/simulate/salary', {
+            method: 'POST',
+            body: JSON.stringify({
+              yearMonth: state.yearMonth,
+              newUserSalary: myFutureSalary,
+              newMotherCashIncome: momFutureIncome,
+              removeBankDiscount: noBankDiscount,
+              excludeInstallments: noInstallments
+            })
+          });
+          if (seq === futureSimReqSeq) {
+            renderFutureSimulationResult(res, effectiveMomDisplay);
+          }
+        } catch (err) {
+          if (seq === futureSimReqSeq) {
+            showToast(err.message, 'info');
+          }
+        }
+      };
+
+      if (immediate) {
+        runFetch();
+      } else {
+        futureSimTimer = setTimeout(runFetch, 100);
+      }
     }
 
     // =========================================================================
-    // 7. ABA 4: CONSULTOR IA (GEMINI API + FALLBACK INTELIGENTE + TOOL ACTIONS)
+    // 8. ABA 4: CONSULTOR IA (INTEGRADO AOS ENDPOINTS REST DO PAINEL)
     // =========================================================================
     function buildFinancialContextSnapshot() {
       const t = computeTotals(false);
@@ -1320,23 +1631,18 @@
       };
     }
 
-    /**
-     * Detecta ações sugeridas na mensagem do usuário para simular Function Calling (Tools)
-     */
     function detectSuggestedToolAction(userText) {
       const lower = userText.toLowerCase();
       const numMatch = userText.match(/(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)/i);
-      const val = numMatch ? parseBRLInput(numMatch[1]) : 0;
+      const val = numMatch ? roundCents(parseBRLInput(numMatch[1])) : 0;
 
       if (lower.includes('luz') && val > 0) {
         return {
           label: `Aplicar ${formatBRL(val)} na conta de Luz`,
-          run: () => {
+          run: async () => {
             const luz = state.expenses.find(e => e.label.toLowerCase().includes('luz'));
             if (luz) {
-              luz.amount = val;
-              renderAll();
-              showToast(`Conta de Luz atualizada para ${formatBRL(val)} via FinAgent!`);
+              await patchExpenseOnServer(luz.id, { amount: val }, `Conta de Luz atualizada para ${formatBRL(val)} via FinAgent!`);
             }
           }
         };
@@ -1346,19 +1652,14 @@
         const desc = lower.includes('shampoo') ? 'Shampoo para Vanessa' : 'Compra simulada via IA';
         return {
           label: `Lançar "${desc}" (${formatBRL(val)}) na sua metade`,
-          run: () => {
-            state.expenses.push({
-              id: 'exp-' + Date.now(),
-              category: 'Compras & Parcelamentos',
-              label: desc,
+          run: async () => {
+            await createExpenseOnServer({
+              description: desc,
               amount: val,
-              note: 'Lançado via Consultor IA',
-              checked: false,
-              simulavel: false,
-              scope: 'minha_parte',
-              custom: true
+              categoryLabel: 'Compras & Parcelamentos',
+              scopeUi: 'minha_parte',
+              note: 'Lançado via Consultor IA'
             });
-            renderAll();
             showToast(`"${desc}" lançado na sua metade!`);
           }
         };
@@ -1367,16 +1668,12 @@
       return null;
     }
 
-    /**
-     * Fallback local inteligente caso a API esteja offline ou demore
-     */
     function generateSmartLocalFallback(userText) {
       const t = computeTotals(false);
       const lower = userText.toLowerCase();
       const numMatch = userText.match(/(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)/i);
       const val = numMatch ? parseBRLInput(numMatch[1]) : 0;
 
-      // Cenário 1: Pergunta sobre compra (ex: shampoo R$ 65)
       if ((lower.includes('shampoo') || lower.includes('comprar') || lower.includes('dá')) && val > 0) {
         const afterMyHalf = t.myShare - val;
         const pct = t.myShare > 0 ? (val / t.myShare) * 100 : 100;
@@ -1384,7 +1681,6 @@
         return `**Veredito: ${verdict.toUpperCase()}**\n\n• **Sua metade hoje:** ${formatBRL(t.myShare)}\n• **Valor da compra:** ${formatBRL(val)} (${pct.toFixed(1).replace('.', ',')}% da sua parte)\n• **Sua metade após a compra:** **${formatBRL(afterMyHalf)}**\n\nA parte da sua mãe (${formatBRL(t.momShare)}) fica intacta. Se quiser, clique no botão abaixo para eu já lançar isso nas suas despesas!`;
       }
 
-      // Cenário 2: Atualização da Luz
       if (lower.includes('luz') && val > 0) {
         const luz = state.expenses.find(e => e.label.toLowerCase().includes('luz'));
         const oldVal = luz ? luz.amount : 300;
@@ -1394,7 +1690,6 @@
         return `Com a **Luz em ${formatBRL(val)}** (diferença de ${diff >= 0 ? '+' : ''}${formatBRL(diff)} frente aos ${formatBRL(oldVal)} previstos):\n\n• **Nova Sobra Livre Total:** ${formatBRL(newFree)}\n• **Nova Divisão 50/50:** **${formatBRL(newEach)}** para cada um.\n\nQuer que eu atualize esse valor agora no painel? Só clicar no botão abaixo.`;
       }
 
-      // Cenário 3: Aumento de salário
       if ((lower.includes('salário') || lower.includes('salario') || lower.includes('subir')) && val > 0) {
         const meuSalAtual = state.incomes.find(i => i.id === 'inc-3')?.amount || 2100;
         const ganhoBruto = val - meuSalAtual;
@@ -1404,73 +1699,17 @@
         return `Se seu salário subir de ${formatBRL(meuSalAtual)} para **${formatBRL(val)}** (+${formatBRL(ganhoBruto)}):\n\n• **Nova Sobra Livre Total:** ${formatBRL(novaSobra)}\n• **Sua nova parte (50%):** **${formatBRL(novaParte)}** (+${formatBRL(ganhoMinhaParte)} extras/mês)\n\n**Plano sugerido sobre seu ganho extra:**\n• **50% Reserva (${formatBRL(ganhoMinhaParte * 0.5)}/mês):** junta ${formatBRL(ganhoMinhaParte * 6)} em 1 ano.\n• **30% Quitar parcelas/metas (${formatBRL(ganhoMinhaParte * 0.3)}/mês):** acelera o fim de Boticário/Stela.\n• **20% Lazer (${formatBRL(ganhoMinhaParte * 0.2)}/mês):** aproveita o aumento sem perder o controle.`;
       }
 
-      // Cenário 4: Parcelas
       if (lower.includes('parcela') || lower.includes('quitar')) {
-        return `Hoje seus **Compras & Parcelamentos** somam **${formatBRL(674.90)}/mês**.\n\n**Ordem mais inteligente para liberar caixa rápido (Método Bola de Neve):**\n1. **Boticário (R$ 90,00 — 2x):** é o mais curto, acaba primeiro.\n2. **Joia Tia Carla (R$ 149,90):** eliminando junto com Boticário, já libera **R$ 239,90/mês**.\n3. **Stela (R$ 250,00 — 4x):** quando encerrar, vocês ganham **+R$ 489,90/mês** no total (+R$ 244,95 para cada).\n\nUse o toggle **"Projetar sem as 3 parcelas"** no Painel para ver sua parte saltar para **${formatBRL(computeTotals(true).myShare)}**!`;
+        const comprasSum = state.expenses
+          .filter(e => e.category === 'Compras & Parcelamentos')
+          .reduce((a, b) => a + b.amount, 0);
+        return `Hoje seus **Compras & Parcelamentos** somam **${formatBRL(comprasSum)}/mês**.\n\n**Ordem mais inteligente para liberar caixa rápido (Método Bola de Neve):**\n1. **Boticário (R$ 90,00 — 2x):** é o mais curto, acaba primeiro.\n2. **Joia Tia Carla (R$ 149,90):** eliminando junto com Boticário, já libera **R$ 239,90/mês**.\n3. **Stela (R$ 250,00 — 4x):** quando encerrar, vocês ganham **+${formatBRL(t.simulaveisSum)}/mês** no total (+${formatBRL(t.halfGain)} para cada).\n\nUse o toggle **"Projetar sem as 3 parcelas"** no Painel para ver sua parte saltar para **${formatBRL(computeTotals(true).myShare)}**!`;
       }
 
-      // Resposta genérica grounded nos dados reais
       return `No momento (Mês 11/26), vocês têm **${formatBRL(t.totalIncome)}** de renda total e **${formatBRL(t.totalExpenses)}** em despesas.\n\n• **Sobra Livre Total:** ${formatBRL(t.freeBalanceTotal)}\n• **Sua parte (50%):** **${formatBRL(t.myShare)}**\n• **Parte da Mãe (50%):** **${formatBRL(t.momShare)}**\n\nPode me perguntar sobre qualquer compra específica, atualização de conta ou simulação de salário que eu calculo na hora!`;
     }
 
-    /**
-     * Chamada à Gemini API (gemini-3-flash-preview) com Exponential Backoff
-     */
     async function askGeminiAdvisor(userText) {
-      const snapshot = buildFinancialContextSnapshot();
-      const systemPrompt = `Você é o FinAgent, um Consultor Financeiro Pessoal integrado a um backend Java 21 + Spring AI.
-Responda sempre em português do Brasil (pt-BR), de forma direta, prática, amigável e concisa (máximo 3 parágrafos curtos ou bullets objetivos).
-Use EXCLUSIVAMENTE os dados financeiros reais e atualizados abaixo para fazer contas exatas em Reais (R$):
-${JSON.stringify(snapshot)}
-
-Regras importantes do orçamento do usuário:
-- Ele e a mãe unificaram renda e contas; depois de pagar as contas unificadas, dividem a sobra 50/50.
-- O Vale Alimentação (R$ 500,00) cobre 100% da verba de Comida/Mercado (R$ 500,00).
-- Este mês a Entrada 1 da mãe caiu de R$ 900 para R$ 300 por desconto bancário.
-- Formate valores em R$ e destaque números-chave em negrito com **valor**.`;
-
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ parts: [{ text: userText }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
-      };
-
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 9000);
-
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (!response.ok) {
-            if (response.status === 429 || response.status >= 500) {
-              throw new Error('RETRYABLE_' + response.status);
-            }
-            throw new Error('NON_RETRYABLE_' + response.status);
-          }
-
-          const result = await response.json();
-          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text.trim();
-          throw new Error('EMPTY_RESPONSE');
-        } catch (err) {
-          const isRetryable = String(err.message || '').startsWith('RETRYABLE_');
-          if (isRetryable && attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          // Fallback local garantindo 100% de funcionamento com os números reais
-          return generateSmartLocalFallback(userText);
-        }
-      }
       return generateSmartLocalFallback(userText);
     }
 
@@ -1502,11 +1741,15 @@ Regras importantes do orçamento do usuário:
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           <span>${escapeHtml(actionObj.label)}</span>
         `;
-        btn.addEventListener('click', () => {
-          actionObj.run();
+        btn.addEventListener('click', async () => {
           btn.disabled = true;
-          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 text-xs font-medium cursor-default';
-          btn.innerHTML = '<span>✓ Ação aplicada ao painel</span>';
+          try {
+            await actionObj.run();
+            btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 text-xs font-medium cursor-default';
+            btn.innerHTML = '<span>✓ Ação aplicada ao painel</span>';
+          } catch (_) {
+            btn.disabled = false;
+          }
         });
         btnWrap.appendChild(btn);
         bubble.appendChild(btnWrap);
@@ -1561,7 +1804,7 @@ Regras importantes do orçamento do usuário:
     }
 
     // =========================================================================
-    // 8. MODAL DE NOVO LANÇAMENTO
+    // 9. MODAL DE NOVO LANÇAMENTO
     // =========================================================================
     function setModalType(type) {
       state.modalType = type;
@@ -1587,27 +1830,25 @@ Regras importantes do orçamento do usuário:
     }
 
     // =========================================================================
-    // 9. EVENT LISTENERS E INICIALIZAÇÃO
+    // 10. EVENT LISTENERS, REGISTRO DO SERVICE WORKER PWA E BOOT INICIAL
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      // Navegação
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
       });
 
-      // Toggle projeção 3 parcelas
       document.getElementById('toggle-projection').addEventListener('change', (e) => {
         state.projectWithout3Installments = e.target.checked;
         renderAll();
+        const t = computeTotals(false);
         showToast(
           e.target.checked
-            ? 'Projeção sem as 3 parcelas ativada (+R$ 489,90)'
+            ? `Projeção sem as 3 parcelas ativada (+${formatBRL(t.simulaveisSum)})`
             : 'Voltando aos valores reais do mês 11/26',
           'info'
         );
       });
 
-      // Modal novo lançamento
       document.getElementById('btn-open-modal').addEventListener('click', openModal);
       document.getElementById('mobile-quick-add').addEventListener('click', openModal);
       document.getElementById('btn-close-modal').addEventListener('click', closeModal);
@@ -1619,10 +1860,10 @@ Regras importantes do orçamento do usuário:
         btn.addEventListener('click', () => setModalType(btn.dataset.type));
       });
 
-      document.getElementById('new-item-form').addEventListener('submit', (e) => {
+      document.getElementById('new-item-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const label = document.getElementById('new-label').value.trim();
-        const amount = parseBRLInput(document.getElementById('new-amount').value);
+        const amount = roundCents(parseBRLInput(document.getElementById('new-amount').value));
         const note = document.getElementById('new-note').value.trim();
 
         if (!label || amount <= 0) {
@@ -1630,81 +1871,76 @@ Regras importantes do orçamento do usuário:
           return;
         }
 
-        if (state.modalType === 'income') {
-          state.incomes.push({
-            id: 'inc-' + Date.now(),
-            label,
-            amount: Math.round(amount * 100) / 100,
-            note,
-            checked: false,
-            owner: 'extra',
-            custom: true
-          });
-        } else {
-          state.expenses.push({
-            id: 'exp-' + Date.now(),
-            category: document.getElementById('new-category').value,
-            label,
-            amount: Math.round(amount * 100) / 100,
-            note,
-            checked: false,
-            simulavel: false,
-            scope: document.getElementById('new-scope').value,
-            custom: true
-          });
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        try {
+          if (state.modalType === 'income') {
+            await createIncomeOnServer({ description: label, amount, note });
+          } else {
+            await createExpenseOnServer({
+              description: label,
+              amount,
+              categoryLabel: document.getElementById('new-category').value,
+              scopeUi: document.getElementById('new-scope').value,
+              note
+            });
+          }
+          closeModal();
+          setActiveTab('painel');
+          showToast(`"${label}" (${formatBRL(amount)}) adicionado!`);
+        } finally {
+          submitBtn.disabled = false;
         }
-
-        closeModal();
-        renderAll();
-        setActiveTab('painel');
-        showToast(`"${label}" (${formatBRL(amount)}) adicionado!`);
       });
 
       // Aba 2: Posso Comprar?
-      document.getElementById('buy-value').addEventListener('input', updateBuySimulator);
+      document.getElementById('buy-value').addEventListener('input', () => updateBuySimulator(false));
       document.getElementById('scope-minha').addEventListener('click', () => {
         state.buyScope = 'minha_parte';
-        updateBuySimulator();
+        updateBuySimulator(true);
       });
       document.getElementById('scope-unificado').addEventListener('click', () => {
         state.buyScope = 'unificado';
-        updateBuySimulator();
+        updateBuySimulator(true);
       });
       document.querySelectorAll('.quick-buy-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('buy-value').value = Number(btn.dataset.quickVal).toFixed(2).replace('.', ',');
-          updateBuySimulator();
+          updateBuySimulator(true);
         });
       });
 
-      document.getElementById('btn-confirm-buy').addEventListener('click', () => {
+      document.getElementById('btn-confirm-buy').addEventListener('click', async () => {
         const desc = document.getElementById('buy-desc').value.trim() || 'Compra planejada';
-        const val = parseBRLInput(document.getElementById('buy-value').value);
+        const val = roundCents(parseBRLInput(document.getElementById('buy-value').value));
         if (val <= 0) return;
 
-        state.expenses.push({
-          id: 'exp-' + Date.now(),
-          category: 'Compras & Parcelamentos',
-          label: desc,
-          amount: Math.round(val * 100) / 100,
-          note: state.buyScope === 'minha_parte' ? 'Descontado da sua metade' : 'Dividido no caixa unificado',
-          checked: false,
-          simulavel: false,
-          scope: state.buyScope,
-          custom: true
-        });
-
-        document.getElementById('buy-desc').value = '';
-        document.getElementById('buy-value').value = '';
-        renderAll();
-        showToast(`"${desc}" (${formatBRL(val)}) lançado nas despesas!`);
-        setActiveTab('painel');
+        const confirmBtn = document.getElementById('btn-confirm-buy');
+        confirmBtn.disabled = true;
+        try {
+          await createExpenseOnServer({
+            description: desc,
+            amount: val,
+            categoryLabel: 'Compras & Parcelamentos',
+            scopeUi: state.buyScope,
+            note: state.buyScope === 'minha_parte' ? 'Descontado da sua metade' : 'Dividido no caixa unificado'
+          });
+          document.getElementById('buy-desc').value = '';
+          document.getElementById('buy-value').value = '';
+          showToast(`"${desc}" (${formatBRL(val)}) lançado nas despesas!`);
+          setActiveTab('painel');
+        } catch (_) {
+          confirmBtn.disabled = false;
+        }
       });
 
       // Aba 3: Futuro
-      ['slider-my-salary', 'slider-mom-income', 'fut-no-bank-discount', 'fut-no-installments'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateFutureSimulator);
-        document.getElementById(id).addEventListener('change', updateFutureSimulator);
+      ['slider-my-salary', 'slider-mom-income'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => updateFutureSimulator(false));
+        document.getElementById(id).addEventListener('change', () => updateFutureSimulator(true));
+      });
+      ['fut-no-bank-discount', 'fut-no-installments'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => updateFutureSimulator(true));
       });
 
       // Aba 4: Consultor IA
@@ -1717,11 +1953,16 @@ Regras importantes do orçamento do usuário:
       });
       document.getElementById('btn-clear-chat').addEventListener('click', initChatWelcome);
 
-      // Boot inicial
+      // Boot inicial buscando dados reais do PostgreSQL via API REST
       setActiveTab('painel');
-      renderAll();
-      initChatWelcome();
+      loadBudgetFromServer();
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

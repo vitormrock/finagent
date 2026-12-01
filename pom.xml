@@ -13,7 +13,7 @@
 
     <groupId>com.vitormrock</groupId>
     <artifactId>finagent</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.3.0-SNAPSHOT</version>
     <name>finagent</name>
     <description>FinAgent - Controle Financeiro Unificado + Consultor IA</description>
 

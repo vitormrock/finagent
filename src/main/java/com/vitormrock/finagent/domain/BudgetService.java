@@ -165,4 +165,50 @@ public class BudgetService {
         BudgetOverview recalculated = getBudgetOverview(yearMonth);
         return new ExpenseMutationResult(saved, recalculated);
     }
+
+    @Transactional
+    public IncomeMutationResult createIncome(
+            YearMonth yearMonth,
+            String description,
+            BigDecimal amount,
+            IncomeType type,
+            PersonOwner owner,
+            boolean received,
+            String note
+    ) {
+        Objects.requireNonNull(yearMonth, "YearMonth must not be null");
+        Objects.requireNonNull(description, "Description must not be null");
+        String trimmedDescription = description.trim();
+        if (trimmedDescription.isEmpty()) {
+            throw new IllegalArgumentException("A descrição da entrada não pode ser vazia");
+        }
+
+        IncomeEntry newIncome = new IncomeEntry(
+                "inc-" + UUID.randomUUID(),
+                trimmedDescription,
+                Money.scale(amount),
+                null,
+                null,
+                type != null ? type : IncomeType.CASH,
+                owner != null ? owner : PersonOwner.USER,
+                received,
+                note == null ? "" : note.trim()
+        );
+
+        IncomeEntry saved = budgetRepository.createIncome(yearMonth, newIncome);
+        BudgetOverview recalculated = getBudgetOverview(yearMonth);
+        return new IncomeMutationResult(saved, recalculated);
+    }
+
+    @Transactional
+    public BudgetOverview deleteExpense(String id) {
+        YearMonth period = budgetRepository.deleteExpense(id);
+        return getBudgetOverview(period);
+    }
+
+    @Transactional
+    public BudgetOverview deleteIncome(String id) {
+        YearMonth period = budgetRepository.deleteIncome(id);
+        return getBudgetOverview(period);
+    }
 }

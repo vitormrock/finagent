@@ -1,5 +1,6 @@
 package com.vitormrock.finagent.api;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -66,7 +68,6 @@ class BudgetControllerTest {
                 }
                 """;
 
-        // Despesas caem de 4612.08 para 4586.43 (-25.65); sobra sobe de 1437.92 para 1463.57 -> 50/50 HALF_UP = 731.79
         mockMvc.perform(patch("/api/expenses/exp-3")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(patchPayload))
@@ -80,7 +81,6 @@ class BudgetControllerTest {
                 .andExpect(jsonPath("$.split.userShare").value(731.79))
                 .andExpect(jsonPath("$.split.motherShare").value(731.79));
 
-        // Confirma persistência no banco consultando GET /api/budget/2026-11
         mockMvc.perform(get("/api/budget/2026-11"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totals.totalExpenses").value(4586.43))
@@ -113,8 +113,8 @@ class BudgetControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/expenses deve criar despesa individual abatendo apenas da metade do usuário sem alterar a metade da mãe")
-    void shouldCreateIndividualExpenseDeductingOnlyFromUserShare() throws Exception {
+    @DisplayName("POST /api/expenses e DELETE /api/expenses/{id} devem criar e remover despesa individual recalculando saldos")
+    void shouldCreateAndDeleteIndividualExpense() throws Exception {
         String createPayload = """
                 {
                   "yearMonth": "2026-11",
@@ -126,7 +126,7 @@ class BudgetControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/expenses")
+        String responseBody = mockMvc.perform(post("/api/expenses")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createPayload))
                 .andExpect(status().isCreated())
@@ -136,7 +136,17 @@ class BudgetControllerTest {
                 .andExpect(jsonPath("$.totals.totalExpenses").value(4677.08))
                 .andExpect(jsonPath("$.totals.freeBalance").value(1372.92))
                 .andExpect(jsonPath("$.split.userShare").value(653.96))
-                .andExpect(jsonPath("$.split.motherShare").value(718.96));
+                .andExpect(jsonPath("$.split.motherShare").value(718.96))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String createdId = JsonPath.read(responseBody, "$.expense.id");
+
+        mockMvc.perform(delete("/api/expenses/" + createdId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totals.totalExpenses").value(4612.08))
+                .andExpect(jsonPath("$.split.userShare").value(718.96));
     }
 
     @Test
@@ -226,10 +236,31 @@ class BudgetControllerTest {
     }
 
     @Test
-    @DisplayName("GET /index.html deve servir estaticamente a cópia fiel de docs/prototype.html")
-    void shouldServeStaticPrototypeIndexHtml() throws Exception {
+    @DisplayName("Frontend PWA: /index.html, /manifest.json, /sw.js e ícones devem estar acessíveis e integrados à API")
+    void shouldServePwaFrontendAssetsAndApiBindings() throws Exception {
         mockMvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("FinAgent — Controle Unificado 11/26")));
+                .andExpect(content().string(containsString("FinAgent — Controle Unificado 11/26")))
+                .andExpect(content().string(containsString("href=\"/manifest.json\"")))
+                .andExpect(content().string(containsString("/api/budget/")))
+                .andExpect(content().string(containsString("/api/simulate/purchase")))
+                .andExpect(content().string(containsString("/api/simulate/salary")));
+
+        mockMvc.perform(get("/manifest.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.short_name").value("FinAgent"))
+                .andExpect(jsonPath("$.display").value("standalone"));
+
+        mockMvc.perform(get("/sw.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("CACHE_NAME")));
+
+        mockMvc.perform(get("/icons/icon-192.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+
+        mockMvc.perform(get("/icons/icon-512.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
     }
 }

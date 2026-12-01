@@ -39,12 +39,27 @@ class BudgetSimulatorServiceTest {
             }
 
             @Override
+            public IncomeEntry createIncome(YearMonth yearMonth, IncomeEntry income) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
             public ExpenseEntry updateExpense(ExpenseEntry expense) {
                 throw new UnsupportedOperationException();
             }
 
             @Override
             public IncomeEntry updateIncome(IncomeEntry income) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public YearMonth deleteExpense(String id) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public YearMonth deleteIncome(String id) {
                 throw new UnsupportedOperationException();
             }
         };
