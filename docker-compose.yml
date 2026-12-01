@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: finagent-postgres
+    restart: unless-stopped
+    ports:
+     -     "${POSTGRES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-finagent}
+      POSTGRES_USER: ${DB_USER:-finagent}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-finagent}
+    volumes:
+      - finagent_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  finagent_pgdata:

@@ -6,24 +6,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
 class BudgetControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("GET /api/budget/2026-11 deve retornar o orçamento oficial 11/26 com todos os cálculos exatos")
+    @DisplayName("GET /api/budget/2026-11 deve retornar o orçamento oficial 11/26 populado via Flyway")
     void shouldReturnOfficialNovember2026Budget() throws Exception {
         mockMvc.perform(get("/api/budget/2026-11").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -51,9 +57,162 @@ class BudgetControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/budget/{yearMonth} deve retornar 404 para mês inexistente")
-    void shouldReturn404WhenBudgetDoesNotExist() throws Exception {
+    @DisplayName("PATCH /api/expenses/exp-3 deve editar centavos da conta de Luz (300.00 -> 274.35) e recalcular a divisão 50/50 para 731.79")
+    void shouldUpdateElectricityExpenseCentsAndRecalculate5050SplitAutomatically() throws Exception {
+        String patchPayload = """
+                {
+                  "amount": 274.35,
+                  "paid": true
+                }
+                """;
+
+        // Despesas caem de 4612.08 para 4586.43 (-25.65); sobra sobe de 1437.92 para 1463.57 -> 50/50 HALF_UP = 731.79
+        mockMvc.perform(patch("/api/expenses/exp-3")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(patchPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expense.id").value("exp-3"))
+                .andExpect(jsonPath("$.expense.amount").value(274.35))
+                .andExpect(jsonPath("$.expense.paid").value(true))
+                .andExpect(jsonPath("$.totals.totalExpenses").value(4586.43))
+                .andExpect(jsonPath("$.totals.freeBalance").value(1463.57))
+                .andExpect(jsonPath("$.split.splitEach").value(731.79))
+                .andExpect(jsonPath("$.split.userShare").value(731.79))
+                .andExpect(jsonPath("$.split.motherShare").value(731.79));
+
+        // Confirma persistência no banco consultando GET /api/budget/2026-11
+        mockMvc.perform(get("/api/budget/2026-11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totals.totalExpenses").value(4586.43))
+                .andExpect(jsonPath("$.totals.freeBalance").value(1463.57))
+                .andExpect(jsonPath("$.split.userShare").value(731.79))
+                .andExpect(jsonPath("$.split.motherShare").value(731.79));
+    }
+
+    @Test
+    @DisplayName("PATCH /api/incomes/inc-2 deve marcar entrada como recebida e atualizar valor real")
+    void shouldUpdateIncomeAndRecalculateBudget() throws Exception {
+        String patchPayload = """
+                {
+                  "amount": 700.00,
+                  "received": true
+                }
+                """;
+
+        mockMvc.perform(patch("/api/incomes/inc-2")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(patchPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.income.id").value("inc-2"))
+                .andExpect(jsonPath("$.income.amount").value(700.00))
+                .andExpect(jsonPath("$.income.received").value(true))
+                .andExpect(jsonPath("$.totals.totalIncome").value(6100.00))
+                .andExpect(jsonPath("$.totals.freeBalance").value(1487.92))
+                .andExpect(jsonPath("$.split.userShare").value(743.96))
+                .andExpect(jsonPath("$.split.motherShare").value(743.96));
+    }
+
+    @Test
+    @DisplayName("POST /api/expenses deve criar despesa individual abatendo apenas da metade do usuário sem alterar a metade da mãe")
+    void shouldCreateIndividualExpenseDeductingOnlyFromUserShare() throws Exception {
+        String createPayload = """
+                {
+                  "yearMonth": "2026-11",
+                  "description": "Shampoo para Vanessa",
+                  "amount": 65.00,
+                  "category": "COMPRAS_PARCELAMENTOS",
+                  "scope": "USER_SHARE",
+                  "note": "Compra individual"
+                }
+                """;
+
+        mockMvc.perform(post("/api/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expense.description").value("Shampoo para Vanessa"))
+                .andExpect(jsonPath("$.expense.amount").value(65.00))
+                .andExpect(jsonPath("$.expense.scope").value("USER_SHARE"))
+                .andExpect(jsonPath("$.totals.totalExpenses").value(4677.08))
+                .andExpect(jsonPath("$.totals.freeBalance").value(1372.92))
+                .andExpect(jsonPath("$.split.userShare").value(653.96))
+                .andExpect(jsonPath("$.split.motherShare").value(718.96));
+    }
+
+    @Test
+    @DisplayName("POST /api/simulate/purchase deve retornar semáforo SAFE e novo saldo para compra de R$ 65,00")
+    void shouldSimulatePurchaseReturningSemaphoreAndBalances() throws Exception {
+        String payload = """
+                {
+                  "yearMonth": "2026-11",
+                  "description": "Shampoo para Vanessa",
+                  "amount": 65.00,
+                  "scope": "USER_SHARE"
+                }
+                """;
+
+        mockMvc.perform(post("/api/simulate/purchase")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.semaphore").value("SAFE"))
+                .andExpect(jsonPath("$.balanceBefore").value(718.96))
+                .andExpect(jsonPath("$.balanceAfter").value(653.96))
+                .andExpect(jsonPath("$.newMotherShare").value(718.96));
+    }
+
+    @Test
+    @DisplayName("POST /api/simulate/salary deve simular aumento salarial e retornar alocação 50/30/20")
+    void shouldSimulateSalaryReturning503020Allocation() throws Exception {
+        String payload = """
+                {
+                  "yearMonth": "2026-11",
+                  "newUserSalary": 3500.00,
+                  "removeBankDiscount": false,
+                  "excludeInstallments": false
+                }
+                """;
+
+        mockMvc.perform(post("/api/simulate/salary")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.simulatedFreeBalance").value(2837.92))
+                .andExpect(jsonPath("$.simulatedUserShare").value(1418.96))
+                .andExpect(jsonPath("$.userExtraGain").value(700.00))
+                .andExpect(jsonPath("$.allocation503020.emergencyReserve50").value(350.00))
+                .andExpect(jsonPath("$.allocation503020.emergencyReserveAnnual").value(4200.00))
+                .andExpect(jsonPath("$.allocation503020.goalsAndInstallments30").value(210.00))
+                .andExpect(jsonPath("$.allocation503020.leisure20").value(140.00));
+    }
+
+    @Test
+    @DisplayName("Validação @Valid deve retornar 400 Bad Request para payload inválido em POST /api/expenses")
+    void shouldReturn400ForInvalidCreateExpenseRequest() throws Exception {
+        String invalidPayload = """
+                {
+                  "description": "",
+                  "amount": -10.00
+                }
+                """;
+
+        mockMvc.perform(post("/api/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidPayload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @DisplayName("GET /api/budget/{yearMonth} e PATCH /api/expenses/{id} devem retornar 404 quando recurso não existir")
+    void shouldReturn404WhenBudgetOrExpenseDoesNotExist() throws Exception {
         mockMvc.perform(get("/api/budget/2026-12").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        mockMvc.perform(patch("/api/expenses/exp-inexistente")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paid\": true}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }

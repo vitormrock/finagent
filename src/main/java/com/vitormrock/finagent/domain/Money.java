@@ -15,7 +15,14 @@ public final class Money {
 
     public static final BigDecimal ZERO = new BigDecimal("0.00");
     public static final BigDecimal TWO = new BigDecimal("2.00");
+    public static final BigDecimal TWELVE = new BigDecimal("12.00");
+    public static final BigDecimal TWENTY = new BigDecimal("20.00");
+    public static final BigDecimal FIFTY = new BigDecimal("50.00");
     public static final BigDecimal HUNDRED = new BigDecimal("100.00");
+
+    public static final BigDecimal RATIO_50 = new BigDecimal("0.50");
+    public static final BigDecimal RATIO_30 = new BigDecimal("0.30");
+    public static final BigDecimal RATIO_20 = new BigDecimal("0.20");
 
     private Money() {
     }
@@ -32,6 +39,10 @@ public final class Money {
 
     public static BigDecimal divideByTwo(BigDecimal value) {
         return scale(value).divide(TWO, SCALE, ROUNDING);
+    }
+
+    public static BigDecimal multiply(BigDecimal value, BigDecimal factor) {
+        return scale(value).multiply(factor).setScale(SCALE, ROUNDING);
     }
 
     public static BigDecimal percentage(BigDecimal part, BigDecimal total) {

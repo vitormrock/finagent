@@ -1,6 +1,5 @@
 package com.vitormrock.finagent.domain;
 
-import com.vitormrock.finagent.persistence.InMemoryBudgetRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,38 +22,25 @@ class BudgetCalculatorServiceTest {
     @Test
     @DisplayName("Cenário Oficial 11/26: deve calcular renda, subtotais, sobra livre (R$ 1.437,92), divisão 50/50 (R$ 718,96) e projeção (R$ 963,91)")
     void shouldCalculateOfficialNovember2026ScenarioAccurately() {
-        MonthlyBudget officialBudget = InMemoryBudgetRepository.createOfficialNovember2026Budget();
+        MonthlyBudget officialBudget = BudgetScenarioFixtures.officialNovember2026Budget();
 
         BudgetCalculationReport report = calculatorService.calculate(officialBudget);
         BudgetScenarioResult current = report.current();
         ProjectionSummary projection = report.projection();
 
-        // Entradas consolidadas (5550.00 dinheiro + 500.00 VA = 6050.00)
         assertEquals(new BigDecimal("5550.00"), current.cashIncome());
         assertEquals(new BigDecimal("500.00"), current.foodVoucherIncome());
         assertEquals(new BigDecimal("6050.00"), current.totalIncome());
 
-        // Subtotais por grupo de despesas
-        assertEquals(
-                new BigDecimal("3483.18"),
-                current.subtotalsByGroup().get(ExpenseGroup.ESSENTIALS)
-        );
-        assertEquals(
-                new BigDecimal("454.00"),
-                current.subtotalsByGroup().get(ExpenseGroup.HEALTH_AND_ROUTINE)
-        );
-        assertEquals(
-                new BigDecimal("674.90"),
-                current.subtotalsByGroup().get(ExpenseGroup.SHOPPING_AND_INSTALLMENTS)
-        );
+        assertEquals(new BigDecimal("3483.18"), current.subtotalsByGroup().get(ExpenseGroup.ESSENTIALS));
+        assertEquals(new BigDecimal("454.00"), current.subtotalsByGroup().get(ExpenseGroup.HEALTH_AND_ROUTINE));
+        assertEquals(new BigDecimal("674.90"), current.subtotalsByGroup().get(ExpenseGroup.SHOPPING_AND_INSTALLMENTS));
 
-        // Regra do VA no cenário 11/26 (500.00 VA cobre 100% de 500.00 Comida/Mercado)
         assertEquals(new BigDecimal("500.00"), current.foodVoucher().coveredByVoucher());
         assertEquals(new BigDecimal("0.00"), current.foodVoucher().paidFromCash());
         assertEquals(new BigDecimal("0.00"), current.foodVoucher().remainingVoucher());
         assertEquals(new BigDecimal("4112.08"), current.cashExpenses());
 
-        // Despesas totais, sobra livre atual e divisão 50/50
         assertEquals(new BigDecimal("4612.08"), current.totalExpenses());
         assertEquals(new BigDecimal("1437.92"), current.freeBalance());
         assertEquals(new BigDecimal("1437.92"), current.freeCashBalance());
@@ -62,7 +48,6 @@ class BudgetCalculatorServiceTest {
         assertEquals(new BigDecimal("718.96"), current.userShare());
         assertEquals(new BigDecimal("718.96"), current.motherShare());
 
-        // Projeção sem as 3 parcelas (Stela 250.00 + Joia 149.90 + Boticário 90.00 = 489.90)
         assertEquals(new BigDecimal("489.90"), projection.excludedInstallmentsTotal());
         assertEquals(new BigDecimal("4122.18"), projection.projectedExpenses());
         assertEquals(new BigDecimal("1927.82"), projection.projectedFreeBalance());
@@ -141,7 +126,6 @@ class BudgetCalculatorServiceTest {
 
         BudgetScenarioResult result = calculatorService.calculate(budget).current();
 
-        // Sobra unificada = 1000.00 - 899.99 = 100.01 -> metade HALF_UP = 50.01
         assertEquals(new BigDecimal("909.99"), result.totalExpenses());
         assertEquals(new BigDecimal("90.01"), result.freeBalance());
         assertEquals(new BigDecimal("50.01"), result.splitEach());

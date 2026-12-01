@@ -1,6 +1,18 @@
 spring:
   application:
     name: finagent
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:finagent}}
+    username: ${DB_USER:finagent}
+    password: ${DB_PASSWORD:finagent}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
   jackson:
     generator:
       write-bigdecimal-as-plain: true
