@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FinAgent — Controle Unificado 11/26</title>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#101014',
+              850: '#15151b',
+              800: '#1c1c24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scrollbar limpa estilo Linear */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    /* Sliders customizados para o simulador de futuro */
+    input[type="range"].fin-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].fin-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #27272a;
+    }
+    input[type="range"].fin-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #09090b;
+      margin-top: -7px;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"].fin-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+    }
+    input[type="range"].fin-slider-indigo::-webkit-slider-thumb {
+      background: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
+    input[type="range"].fin-slider-indigo:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Animação suave para mensagens e toasts */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    /* Typing dots do Agente IA */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.2s infinite 0s; }
+    .dot-2 { animation: bounceDot 1.2s infinite 0.15s; }
+    .dot-3 { animation: bounceDot 1.2s infinite 0.3s; }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- Container Principal Responsivo -->
+  <div class="flex min-h-screen w-full">
+
+    <!-- SIDEBAR DESKTOP (visível em md+) -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 fixed inset-y-0 left-0 bg-surface-900/95 border-r border-zinc-800/80 z-30">
+      <!-- Logo & Identidade -->
+      <div class="p-6 border-b border-zinc-800/70">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight text-white leading-tight">FinAgent</h1>
+            <p class="text-xs text-zinc-400">Controle Unificado • 11/26</p>
+          </div>
+        </div>
+        <div class="mt-4 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-800/70 border border-zinc-700/60 text-[11px] font-medium text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Java 21 • Spring AI Ready
+        </div>
+      </div>
+
+      <!-- Navegação Desktop -->
+      <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+        <button data-tab="painel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <span>Painel & Contas</span>
+        </button>
+        <button data-tab="comprar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Posso Comprar?</span>
+        </button>
+        <button data-tab="futuro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span>Futuro</span>
+        </button>
+        <button data-tab="consultor" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+          <span>Consultor IA</span>
+          <span class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI</span>
+        </button>
+      </nav>
+
+      <!-- Mini Resumo Lateral -->
+      <div class="p-4 m-4 rounded-2xl bg-surface-850 border border-zinc-800/80">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+          <span>Sua parte livre</span>
+          <span class="text-emerald-400 font-medium">50%</span>
+        </div>
+        <div id="sidebar-my-share" class="text-xl font-bold text-white tabular-nums">R$ 718,96</div>
+        <div class="mt-2 pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
+          <span>Parte da Mãe</span>
+          <span id="sidebar-mom-share" class="text-zinc-200 font-semibold tabular-nums">R$ 718,96</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col md:pl-64 lg:pl-72 min-w-0">
+
+      <!-- HEADER MOBILE (visível apenas em telas pequenas) -->
+      <header class="md:hidden sticky top-0 z-20 bg-surface-950/90 backdrop-blur-lg border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white leading-none">FinAgent</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Unificado • 11/26</div>
+          </div>
+        </div>
+        <button id="mobile-quick-add" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Lançar
+        </button>
+      </header>
+
+      <!-- ÁREA DAS ABAS -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-10">
+
+        <!-- ========================================================= -->
+        <!-- ABA 1: PAINEL & CONTAS                                    -->
+        <!-- ========================================================= -->
+        <section id="tab-painel" class="tab-section space-y-6 animate-in">
+          <!-- Cabeçalho Desktop da Aba -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Painel & Contas</h2>
+              <p class="text-sm text-zinc-400 mt-0.5">Orçamento unificado (Você + Mãe) • Referência 11/26</p>
+            </div>
+            <button id="btn-open-modal" class="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Novo lançamento
+            </button>
+          </div>
+
+          <!-- CARD PRINCIPAL EM DESTAQUE: DIVISÃO 50/50 -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950/70 via-surface-900 to-indigo-950/60 border border-emerald-500/25 p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                  Divisão 50 / 50
+                </span>
+                <span id="projection-badge" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold">
+                  Modo Projeção Ativo
+                </span>
+              </div>
+              <span class="text-xs text-zinc-400">Sobra dividida após quitar contas unificadas</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Sua Parte -->
+              <div class="rounded-xl bg-surface-950/75 border border-emerald-500/20 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Sua parte livre</span>
+                  <span class="text-xs font-semibold text-emerald-400">Você</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2.5 flex-wrap">
+                  <span id="hero-my-share" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">R$ 718,96</span>
+                  <span id="hero-my-diff" class="hidden text-xs font-semibold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-md tabular-nums"></span>
+                </div>
+                <p id="hero-my-note" class="text-xs text-zinc-400 mt-2">50% da sobra unificada do mês</p>
+              </div>
+
+              <!-- Parte da Mãe -->
+              <div class="rounded-xl bg-surface-950/75 border border-indigo-500/20 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Parte da Mãe</span>
+                  <span class="text-xs font-semibold text-indigo-400">Mãe</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2.5 flex-wrap">
+                  <span id="hero-mom-share" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">R$ 718,96</span>
+                  <span id="hero-mom-diff" class="hidden text-xs font-semibold text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-md tabular-nums"></span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-2">50% da sobra unificada do mês</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 CARDS DE RESUMO -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- Renda Total -->
+            <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-4">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Renda Total</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-5 5m5-5l5 5"/></svg>
+                </span>
+              </div>
+              <div id="kpi-income" class="text-xl sm:text-2xl font-bold text-white tabular-nums mt-2">R$ 6.050,00</div>
+              <div id="kpi-income-sub" class="text-xs text-zinc-500 mt-1 tabular-nums">Dinheiro + R$ 500,00 VA</div>
+            </div>
+
+            <!-- Total de Despesas -->
+            <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-4">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Total de Despesas</span>
+                <span class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-5-5m5 5l5-5"/></svg>
+                </span>
+              </div>
+              <div id="kpi-expenses" class="text-xl sm:text-2xl font-bold text-white tabular-nums mt-2">R$ 4.612,08</div>
+              <div id="kpi-expenses-sub" class="text-xs text-zinc-500 mt-1 tabular-nums">76,2% da renda comprometida</div>
+            </div>
+
+            <!-- Sobra Livre -->
+            <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-4">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Sobra Livre Total</span>
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <div id="kpi-balance" class="text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums mt-2">R$ 1.437,92</div>
+              <div id="kpi-balance-sub" class="text-xs text-zinc-500 mt-1 tabular-nums">23,8% livre para divisão</div>
+            </div>
+          </div>
+
+          <!-- TOGGLE DE PROJEÇÃO SEM AS 3 PARCELAS -->
+          <div class="rounded-2xl bg-surface-900 border border-indigo-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white">Projetar sem as 3 parcelas (Stela, Joia, Boticário)</div>
+                <p id="projection-desc" class="text-xs text-zinc-400 mt-0.5">
+                  Simula o alívio mensal de <span class="text-indigo-300 font-medium tabular-nums">R$ 489,90</span> (+R$ 244,95 para cada um).
+                </p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer self-end sm:self-center shrink-0">
+              <input type="checkbox" id="toggle-projection" class="sr-only peer" />
+              <div class="w-12 h-7 bg-zinc-800 peer-focus:outline-none rounded-full peer border border-zinc-700 peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-zinc-300 peer-checked:after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 peer-checked:border-indigo-500"></div>
+            </label>
+          </div>
+
+          <!-- Dica de edição rápida -->
+          <div class="flex items-center justify-between text-xs text-zinc-500 px-1">
+            <span>Clique no <strong class="text-zinc-300 font-medium">valor em R$</strong> de qualquer conta para editar centavos na hora.</span>
+            <span id="paid-progress-label" class="tabular-nums text-zinc-400 font-medium"></span>
+          </div>
+
+          <!-- LISTAS INTERATIVAS DE ENTRADAS E DESPESAS -->
+          <div id="lists-container" class="space-y-5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 2: POSSO COMPRAR?                                     -->
+        <!-- ========================================================= -->
+        <section id="tab-comprar" class="tab-section hidden space-y-6 animate-in">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Posso Comprar?</h2>
+            <p class="text-sm text-zinc-400 mt-0.5">Teste qualquer compra antes de passar o cartão e veja o impacto real no mês.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Formulário Rápido -->
+            <div class="lg:col-span-6 rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 space-y-5">
+              <div>
+                <label for="buy-desc" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-2">O que você quer comprar?</label>
+                <input
+                  id="buy-desc"
+                  type="text"
+                  placeholder="Ex: Shampoo para Vanessa"
+                  class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label for="buy-value" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-2">Valor (R$)</label>
+                <div class="relative">
+                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-zinc-500">R$</span>
+                  <input
+                    id="buy-value"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="0,00"
+                    class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-4 py-3 text-lg font-bold text-white tabular-nums placeholder-zinc-600 outline-none transition"
+                  />
+                </div>
+                <!-- Atalhos rápidos -->
+                <div class="flex flex-wrap gap-2 mt-2.5">
+                  <button type="button" data-quick-val="65" class="quick-buy-btn px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition tabular-nums">R$ 65</button>
+                  <button type="button" data-quick-val="120" class="quick-buy-btn px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition tabular-nums">R$ 120</button>
+                  <button type="button" data-quick-val="250" class="quick-buy-btn px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition tabular-nums">R$ 250</button>
+                  <button type="button" data-quick-val="500" class="quick-buy-btn px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition tabular-nums">R$ 500</button>
+                </div>
+              </div>
+
+              <!-- Seletor de onde desconta -->
+              <div>
+                <span class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-2">De onde vai sair esse valor?</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" id="scope-minha" class="buy-scope-btn rounded-xl p-3.5 text-left border transition-all">
+                    <div class="text-sm font-semibold text-white">Sua metade (50%)</div>
+                    <div class="text-xs text-zinc-400 mt-0.5">Desconta só da sua parte</div>
+                  </button>
+                  <button type="button" id="scope-unificado" class="buy-scope-btn rounded-xl p-3.5 text-left border transition-all">
+                    <div class="text-sm font-semibold text-white">Caixa Unificado</div>
+                    <div class="text-xs text-zinc-400 mt-0.5">Divide 50/50 entre os dois</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card de Parecer Instantâneo -->
+            <div class="lg:col-span-6 rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 flex flex-col justify-between" id="buy-verdict-card">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Parecer Financeiro</span>
+                  <span id="buy-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300">
+                    Digite um valor
+                  </span>
+                </div>
+
+                <p id="buy-status-message" class="text-sm text-zinc-300 leading-relaxed">
+                  Informe o valor da compra ao lado para simular instantaneamente o impacto na sua sobra livre.
+                </p>
+
+                <!-- Métricas Antes vs Depois -->
+                <div class="grid grid-cols-2 gap-3 mt-5">
+                  <div class="rounded-xl bg-surface-950 border border-zinc-800/80 p-3.5">
+                    <div class="text-[11px] text-zinc-400">Saldo Antes</div>
+                    <div id="buy-before" class="text-lg font-bold text-white tabular-nums mt-1">R$ 718,96</div>
+                  </div>
+                  <div class="rounded-xl bg-surface-950 border border-zinc-800/80 p-3.5">
+                    <div class="text-[11px] text-zinc-400">Saldo Depois</div>
+                    <div id="buy-after" class="text-lg font-bold text-emerald-400 tabular-nums mt-1">R$ 718,96</div>
+                  </div>
+                </div>
+
+                <!-- Barra de % comprometido da sobra -->
+                <div class="mt-5">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-zinc-400">Comprometimento da sobra</span>
+                    <span id="buy-percent" class="font-bold text-zinc-200 tabular-nums">0,0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="buy-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                  <div id="buy-extra-note" class="text-xs text-zinc-400 mt-2"></div>
+                </div>
+              </div>
+
+              <button id="btn-confirm-buy" disabled class="mt-6 w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-950 font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Confirmar e Lançar nas Despesas
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 3: FUTURO (SIMULADOR DE AUMENTO DE SALÁRIO)           -->
+        <!-- ========================================================= -->
+        <section id="tab-futuro" class="tab-section hidden space-y-6 animate-in">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Simulador de Futuro</h2>
+            <p class="text-sm text-zinc-400 mt-0.5">Projete aumentos de salário e veja exatamente o que fazer com a nova sobra.</p>
+          </div>
+
+          <!-- Controles de Sliders -->
+          <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 space-y-6">
+            <!-- Slider Seu Salário -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="slider-my-salary" class="text-sm font-semibold text-white">Seu Salário Futuro</label>
+                <span id="fut-my-salary-val" class="text-lg font-extrabold text-emerald-400 tabular-nums">R$ 3.500,00</span>
+              </div>
+              <input id="slider-my-salary" type="range" min="2100" max="8000" step="50" value="3500" class="fin-slider w-full" />
+              <div class="flex justify-between text-[11px] text-zinc-500 mt-1 tabular-nums">
+                <span>R$ 2.100 (Atual)</span>
+                <span>R$ 5.000</span>
+                <span>R$ 8.000</span>
+              </div>
+            </div>
+
+            <!-- Slider Renda da Mãe -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="slider-mom-income" class="text-sm font-semibold text-white">Renda Total da Mãe</label>
+                <span id="fut-mom-income-val" class="text-lg font-extrabold text-indigo-400 tabular-nums">R$ 3.450,00</span>
+              </div>
+              <input id="slider-mom-income" type="range" min="2500" max="7000" step="50" value="3450" class="fin-slider fin-slider-indigo w-full" />
+              <div class="flex justify-between text-[11px] text-zinc-500 mt-1 tabular-nums">
+                <span>R$ 2.500</span>
+                <span>R$ 4.050 (Sem desc. banco)</span>
+                <span>R$ 7.000</span>
+              </div>
+            </div>
+
+            <!-- Atalhos de cenário -->
+            <div class="pt-3 border-t border-zinc-800 flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer bg-surface-950 border border-zinc-800 px-3 py-2 rounded-xl hover:border-zinc-700 transition">
+                <input id="fut-no-bank-discount" type="checkbox" class="rounded bg-zinc-800 border-zinc-600 text-emerald-500 focus:ring-0" />
+                <span>Sem desconto do banco na Entrada 1 (+R$ 600)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer bg-surface-950 border border-zinc-800 px-3 py-2 rounded-xl hover:border-zinc-700 transition">
+                <input id="fut-no-installments" type="checkbox" class="rounded bg-zinc-800 border-zinc-600 text-indigo-500 focus:ring-0" />
+                <span>Sem as 3 parcelas (Stela, Joia, Boticário)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Comparativo Hoje vs Futuro -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Hoje vs. Futuro</span>
+                <span id="fut-delta-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold tabular-nums">+R$ 1.400,00/mês</span>
+              </div>
+
+              <!-- Barra Sobra Livre -->
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-zinc-400">Sobra Livre Hoje</span>
+                    <span id="fut-today-balance" class="font-semibold text-zinc-300 tabular-nums">R$ 1.437,92</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="fut-bar-today" class="h-full bg-zinc-500 rounded-full transition-all duration-300" style="width: 45%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-emerald-300 font-medium">Nova Sobra Livre</span>
+                    <span id="fut-future-balance" class="font-bold text-emerald-400 tabular-nums">R$ 2.837,92</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="fut-bar-future" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Divisão 50/50 Futura -->
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="rounded-xl bg-surface-950 border border-zinc-800 p-3.5">
+                  <div class="text-[11px] text-zinc-400">Cada um (Hoje)</div>
+                  <div id="fut-today-each" class="text-base font-bold text-zinc-300 tabular-nums mt-0.5">R$ 718,96</div>
+                </div>
+                <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/30 p-3.5">
+                  <div class="text-[11px] text-emerald-300">Cada um (Futuro 50/50)</div>
+                  <div id="fut-future-each" class="text-lg font-extrabold text-emerald-400 tabular-nums mt-0.5">R$ 1.418,96</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plano de Alocação da Diferença (50 / 30 / 20) -->
+            <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-sm font-bold text-white">Plano Inteligente para o Ganho Extra</h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 font-medium">50 / 30 / 20</span>
+                </div>
+                <p id="fut-alloc-subtitle" class="text-xs text-zinc-400 mb-4">
+                  Alocação sugerida sobre a sua metade do ganho extra mensal.
+                </p>
+
+                <div class="space-y-3" id="fut-allocation-list">
+                  <!-- 50% Reserva -->
+                  <div class="p-3 rounded-xl bg-surface-950 border border-zinc-800/80">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-semibold text-emerald-400">50% Reserva de Emergência</span>
+                      <span id="alloc-50" class="font-bold text-white tabular-nums">R$ 350,00/mês</span>
+                    </div>
+                    <div id="alloc-50-year" class="text-[11px] text-zinc-400 tabular-nums">Em 12 meses: R$ 4.200,00 guardados</div>
+                  </div>
+                  <!-- 30% Metas / Parcelas -->
+                  <div class="p-3 rounded-xl bg-surface-950 border border-zinc-800/80">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-semibold text-indigo-400">30% Metas / Quitar Parcelas</span>
+                      <span id="alloc-30" class="font-bold text-white tabular-nums">R$ 210,00/mês</span>
+                    </div>
+                    <div class="text-[11px] text-zinc-400">Antecipar parcelas ou investir em equipamentos/estudos</div>
+                  </div>
+                  <!-- 20% Lazer -->
+                  <div class="p-3 rounded-xl bg-surface-950 border border-zinc-800/80">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-semibold text-amber-400">20% Lazer & Qualidade de Vida</span>
+                      <span id="alloc-20" class="font-bold text-white tabular-nums">R$ 140,00/mês</span>
+                    </div>
+                    <div class="text-[11px] text-zinc-400">Saídas, viagens curtas e presentes sem culpa</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 4: CONSULTOR IA                                       -->
+        <!-- ========================================================= -->
+        <section id="tab-consultor" class="tab-section hidden animate-in">
+          <div class="rounded-2xl bg-surface-900 border border-zinc-800/80 flex flex-col h-[calc(100vh-11rem)] md:h-[calc(100vh-5rem)] overflow-hidden shadow-xl">
+            <!-- Header do Agente -->
+            <div class="px-5 py-4 border-b border-zinc-800/80 bg-surface-900/95 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-bold text-white">Consultor FinAgent IA</h2>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <p class="text-xs text-zinc-400">Conectado aos seus números reais • Spring AI + Gemini</p>
+                </div>
+              </div>
+              <button id="btn-clear-chat" class="text-xs text-zinc-400 hover:text-zinc-200 px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 transition">
+                Limpar
+              </button>
+            </div>
+
+            <!-- Área de Mensagens -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
+
+            <!-- Chips de Perguntas Rápidas -->
+            <div class="px-4 py-2.5 border-t border-zinc-800/60 bg-surface-950/50 flex gap-2 overflow-x-auto no-scrollbar">
+              <button type="button" class="chat-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-850 hover:bg-zinc-800 border border-zinc-700/80 text-xs text-zinc-200 transition">
+                Quero comprar um shampoo de R$ 65 pra Vanessa, dá?
+              </button>
+              <button type="button" class="chat-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-850 hover:bg-zinc-800 border border-zinc-700/80 text-xs text-zinc-200 transition">
+                A luz veio R$ 268,50, quanto sobra agora?
+              </button>
+              <button type="button" class="chat-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-850 hover:bg-zinc-800 border border-zinc-700/80 text-xs text-zinc-200 transition">
+                Se meu salário subir pra R$ 3.500 o que faço com a sobra?
+              </button>
+              <button type="button" class="chat-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-850 hover:bg-zinc-800 border border-zinc-700/80 text-xs text-zinc-200 transition">
+                Como quitar as parcelas mais rápido?
+              </button>
+            </div>
+
+            <!-- Input do Chat -->
+            <form id="chat-form" class="p-3 sm:p-4 border-t border-zinc-800/80 bg-surface-900 flex items-center gap-2.5">
+              <input
+                id="chat-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Pergunte sobre compras, contas ou projeções..."
+                class="flex-1 rounded-xl bg-surface-950 border border-zinc-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition"
+              />
+              <button type="submit" id="chat-send-btn" class="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition active:scale-95 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE (fixa) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-900/95 backdrop-blur-lg border-t border-zinc-800/90 px-2 py-2 flex items-center justify-around">
+    <button data-tab="painel" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      <span>Painel</span>
+    </button>
+    <button data-tab="comprar" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+      <span>Comprar?</span>
+    </button>
+    <button data-tab="futuro" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      <span>Futuro</span>
+    </button>
+    <button data-tab="consultor" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+      <span>IA</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: NOVO LANÇAMENTO -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-surface-900 border border-zinc-800 p-6 space-y-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Novo Lançamento</h3>
+        <button id="btn-close-modal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="new-item-form" class="space-y-4">
+        <!-- Tipo: Despesa ou Entrada -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface-950 border border-zinc-800">
+          <button type="button" data-type="expense" class="modal-type-btn py-2 rounded-lg text-xs font-semibold transition">Despesa</button>
+          <button type="button" data-type="income" class="modal-type-btn py-2 rounded-lg text-xs font-semibold transition">Entrada</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Descrição</label>
+          <input id="new-label" required type="text" placeholder="Ex: Farmácia, Freelance, Conta de água..." class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Valor (R$)</label>
+            <input id="new-amount" required type="text" inputmode="decimal" placeholder="0,00" class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 px-3.5 py-2.5 text-sm font-bold text-white tabular-nums outline-none" />
+          </div>
+          <div id="modal-category-wrap">
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Categoria</label>
+            <select id="new-category" class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 px-3 py-2.5 text-xs text-white outline-none">
+              <option value="Moradia, Educação & Essenciais">Moradia & Essenciais</option>
+              <option value="Saúde, Rotina & Assinaturas">Saúde & Rotina</option>
+              <option value="Compras & Parcelamentos" selected>Compras & Parcelas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="modal-scope-wrap">
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Divisão da Despesa</label>
+          <select id="new-scope" class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 px-3 py-2.5 text-xs text-white outline-none">
+            <option value="unificado">Caixa Unificado (divide 50/50)</option>
+            <option value="minha_parte">Apenas Sua Metade (50%)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Observação (opcional)</label>
+          <input id="new-note" type="text" placeholder="Ex: Parcela 1/3, Dia 15..." class="w-full rounded-xl bg-surface-950 border border-zinc-800 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition active:scale-[0.99]">
+          Adicionar ao Controle
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST DE FEEDBACK -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DA APLICAÇÃO + INTEGRAÇÃO GEMINI API               -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. ESTADO INICIAL PRÉ-CARREGADO (MÊS 11/26)
+    // =========================================================================
+    const state = {
+      activeTab: 'painel',
+      projectWithout3Installments: false,
+      buyScope: 'minha_parte', // 'minha_parte' | 'unificado'
+      modalType: 'expense',
+      editingId: null,
+      incomes: [
+        { id: 'inc-1', label: 'Dia 28: Mãe (Entrada 1)', amount: 300.00, note: 'De R$ 900,00 — desconto banco', checked: true, owner: 'mae' },
+        { id: 'inc-2', label: 'Dia 28: Mãe (Entrada 2)', amount: 650.00, note: '', checked: false, owner: 'mae' },
+        { id: 'inc-3', label: 'Dia 01: Meu Salário', amount: 2100.00, note: '', checked: false, owner: 'eu' },
+        { id: 'inc-4', label: 'Dia 01: Mãe (Salário)', amount: 2000.00, note: '', checked: false, owner: 'mae' },
+        { id: 'inc-5', label: 'Dia 05: Mãe (Extra)', amount: 500.00, note: '', checked: false, owner: 'mae' },
+        { id: 'inc-6', label: 'Benefício: Vale Alimentação', amount: 500.00, note: 'Cobre 100% da comida', checked: true, owner: 'va' },
+      ],
+      expenses: [
+        // Moradia, Educação & Essenciais
+        { id: 'exp-1', category: 'Moradia, Educação & Essenciais', label: 'Aluguel', amount: 2300.00, note: 'Minha conta', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-2', category: 'Moradia, Educação & Essenciais', label: 'Comida / Mercado', amount: 500.00, note: '100% coberto pelo VA', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-3', category: 'Moradia, Educação & Essenciais', label: 'Luz (Energia)', amount: 300.00, note: 'Editável — clique no valor', checked: false, simulavel: false, scope: 'unificado', highlightEdit: true },
+        { id: 'exp-4', category: 'Moradia, Educação & Essenciais', label: 'Faculdade', amount: 215.18, note: '', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-5', category: 'Moradia, Educação & Essenciais', label: 'Internet', amount: 120.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-6', category: 'Moradia, Educação & Essenciais', label: 'TIM (Celular)', amount: 48.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
+
+        // Saúde, Rotina & Assinaturas
+        { id: 'exp-7', category: 'Saúde, Rotina & Assinaturas', label: 'Academia', amount: 158.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-8', category: 'Saúde, Rotina & Assinaturas', label: 'Dentista (Mãe)', amount: 140.00, note: 'Conta mãe', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-9', category: 'Saúde, Rotina & Assinaturas', label: 'Barbeiro', amount: 120.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-10', category: 'Saúde, Rotina & Assinaturas', label: 'YouTube Premium / Gemini', amount: 36.00, note: '', checked: false, simulavel: false, scope: 'unificado' },
+
+        // Compras & Parcelamentos
+        { id: 'exp-11', category: 'Compras & Parcelamentos', label: 'Stela (Mãe)', amount: 250.00, note: 'Parcela 4x', checked: false, simulavel: true, scope: 'unificado' },
+        { id: 'exp-12', category: 'Compras & Parcelamentos', label: 'Roupa Stella', amount: 185.00, note: 'Parcela 9x', checked: false, simulavel: false, scope: 'unificado' },
+        { id: 'exp-13', category: 'Compras & Parcelamentos', label: 'Joia Tia Carla', amount: 149.90, note: '', checked: false, simulavel: true, scope: 'unificado' },
+        { id: 'exp-14', category: 'Compras & Parcelamentos', label: 'Boticário', amount: 90.00, note: 'Parcela 2x', checked: false, simulavel: true, scope: 'unificado' },
+      ],
+      chatHistory: []
+    };
+
+    const EXPENSE_CATEGORIES = [
+      'Moradia, Educação & Essenciais',
+      'Saúde, Rotina & Assinaturas',
+      'Compras & Parcelamentos'
+    ];
+
+    // =========================================================================
+    // 2. UTILITÁRIOS DE FORMATAÇÃO E CÁLCULO
+    // =========================================================================
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function formatBRL(val) {
+      return brl.format(Number(val) || 0);
+    }
+
+    function parseBRLInput(str) {
+      if (typeof str === 'number') return str;
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d,.-]/g, '').trim();
+      // Trata formato brasileiro (1.250,50) ou decimal simples (268.50)
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+      }
+      if (cleaned.includes(',')) {
+        return parseFloat(cleaned.replace(',', '.')) || 0;
+      }
+      return parseFloat(cleaned) || 0;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /**
+     * Calcula todos os totais financeiros em tempo real (BudgetCalculatorService)
+     */
+    function computeTotals(ignoreSimulaveis = state.projectWithout3Installments) {
+      const totalIncome = state.incomes.reduce((acc, item) => acc + item.amount, 0);
+      const vaIncome = state.incomes.filter(i => i.owner === 'va').reduce((a, b) => a + b.amount, 0);
+      const cashIncome = totalIncome - vaIncome;
+
+      const activeExpenses = state.expenses.filter(e => !(ignoreSimulaveis && e.simulavel));
+      const unifiedExpenses = activeExpenses
+        .filter(e => e.scope !== 'minha_parte')
+        .reduce((acc, item) => acc + item.amount, 0);
+      const myPersonalExpenses = activeExpenses
+        .filter(e => e.scope === 'minha_parte')
+        .reduce((acc, item) => acc + item.amount, 0);
+
+      const totalExpenses = unifiedExpenses + myPersonalExpenses;
+      const freeBalanceTotal = totalIncome - totalExpenses;
+
+      // Sobra unificada dividida 50/50; gastos marcados como "minha_parte" abatem apenas da sua metade
+      const unifiedFreeBalance = totalIncome - unifiedExpenses;
+      const momShare = unifiedFreeBalance / 2;
+      const myShare = (unifiedFreeBalance / 2) - myPersonalExpenses;
+
+      // Soma dos itens simuláveis para exibir ganho
+      const simulaveisSum = state.expenses
+        .filter(e => e.simulavel)
+        .reduce((acc, item) => acc + item.amount, 0);
+
+      const commitmentPct = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
+
+      return {
+        totalIncome,
+        vaIncome,
+        cashIncome,
+        unifiedExpenses,
+        myPersonalExpenses,
+        totalExpenses,
+        freeBalanceTotal,
+        momShare,
+        myShare,
+        simulaveisSum,
+        commitmentPct
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+        : 'bg-indigo-950/95 border-indigo-500/40 text-indigo-200';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2.5 animate-in ${colors}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-indigo-400'}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. NAVEGAÇÃO POR ABAS
+    // =========================================================================
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+
+      // Alterna seções
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+
+      // Atualiza botões Desktop
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 transition-all'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 border border-transparent transition-all';
+      });
+
+      // Atualiza botões Mobile
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 transition'
+          : 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition';
+      });
+
+      // Re-renderiza aba específica se necessário
+      if (tabName === 'comprar') updateBuySimulator();
+      if (tabName === 'futuro') updateFutureSimulator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DO PAINEL & CONTAS
+    // =========================================================================
+    function renderAll() {
+      const totals = computeTotals();
+
+      // KPIs Principais
+      document.getElementById('kpi-income').textContent = formatBRL(totals.totalIncome);
+      document.getElementById('kpi-income-sub').textContent = `${formatBRL(totals.cashIncome)} dinheiro + ${formatBRL(totals.vaIncome)} VA`;
+
+      document.getElementById('kpi-expenses').textContent = formatBRL(totals.totalExpenses);
+      document.getElementById('kpi-expenses-sub').textContent = `${totals.commitmentPct.toFixed(1).replace('.', ',')}% da renda comprometida`;
+
+      const balEl = document.getElementById('kpi-balance');
+      balEl.textContent = formatBRL(totals.freeBalanceTotal);
+      balEl.className = `text-xl sm:text-2xl font-bold tabular-nums mt-2 ${totals.freeBalanceTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      const freePct = Math.max(0, 100 - totals.commitmentPct);
+      document.getElementById('kpi-balance-sub').textContent = `${freePct.toFixed(1).replace('.', ',')}% livre para divisão`;
+
+      // Hero Divisão 50/50 + Sidebar
+      document.getElementById('hero-my-share').textContent = formatBRL(totals.myShare);
+      document.getElementById('hero-mom-share').textContent = formatBRL(totals.momShare);
+      document.getElementById('sidebar-my-share').textContent = formatBRL(totals.myShare);
+      document.getElementById('sidebar-mom-share').textContent = formatBRL(totals.momShare);
+
+      const myNoteEl = document.getElementById('hero-my-note');
+      if (totals.myPersonalExpenses > 0) {
+        myNoteEl.textContent = `Já descontando ${formatBRL(totals.myPersonalExpenses)} em gastos só da sua metade`;
+      } else {
+        myNoteEl.textContent = '50% da sobra unificada do mês';
+      }
+
+      // Badges de Modo Projeção
+      const projBadge = document.getElementById('projection-badge');
+      const myDiffEl = document.getElementById('hero-my-diff');
+      const momDiffEl = document.getElementById('hero-mom-diff');
+      const halfGain = totals.simulaveisSum / 2;
+
+      document.getElementById('projection-desc').innerHTML =
+        `Simula o alívio mensal de <span class="text-indigo-300 font-medium tabular-nums">${formatBRL(totals.simulaveisSum)}</span> (+${formatBRL(halfGain)} para cada um).`;
+
+      if (state.projectWithout3Installments) {
+        projBadge.classList.remove('hidden');
+        myDiffEl.classList.remove('hidden');
+        momDiffEl.classList.remove('hidden');
+        myDiffEl.textContent = `+${formatBRL(halfGain)}`;
+        momDiffEl.textContent = `+${formatBRL(halfGain)}`;
+      } else {
+        projBadge.classList.add('hidden');
+        myDiffEl.classList.add('hidden');
+        momDiffEl.classList.add('hidden');
+      }
+
+      // Contador de contas pagas
+      const paidCount = state.expenses.filter(e => e.checked).length;
+      document.getElementById('paid-progress-label').textContent = `${paidCount}/${state.expenses.length} contas pagas`;
+
+      renderLists();
+      updateBuySimulator();
+      updateFutureSimulator();
+    }
+
+    function renderLists() {
+      const container = document.getElementById('lists-container');
+      container.innerHTML = '';
+
+      // 1) Bloco de Entradas
+      const incTotal = state.incomes.reduce((a, b) => a + b.amount, 0);
+      const incReceived = state.incomes.filter(i => i.checked).reduce((a, b) => a + b.amount, 0);
+      container.appendChild(createGroupCard({
+        title: 'Entradas',
+        badgeColor: 'emerald',
+        total: incTotal,
+        subtitle: `Recebido: ${formatBRL(incReceived)}`,
+        items: state.incomes,
+        type: 'income'
+      }));
+
+      // 2) Blocos de Despesas por Categoria
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const items = state.expenses.filter(e => e.category === cat);
+        const activeSum = items
+          .filter(e => !(state.projectWithout3Installments && e.simulavel))
+          .reduce((a, b) => a + b.amount, 0);
+        const paidSum = items.filter(e => e.checked).reduce((a, b) => a + b.amount, 0);
+
+        container.appendChild(createGroupCard({
+          title: cat,
+          badgeColor: cat.includes('Compras') ? 'indigo' : 'zinc',
+          total: activeSum,
+          subtitle: `Pago: ${formatBRL(paidSum)}`,
+          items,
+          type: 'expense'
+        }));
+      });
+    }
+
+    function createGroupCard({ title, badgeColor, total, subtitle, items, type }) {
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl bg-surface-900 border border-zinc-800/80 overflow-hidden';
+
+      const dotColor = badgeColor === 'emerald' ? 'bg-emerald-400' : badgeColor === 'indigo' ? 'bg-indigo-400' : 'bg-zinc-400';
+
+      card.innerHTML = `
+        <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-800/70 bg-surface-850/50 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+            <h3 class="text-sm font-bold text-white truncate">${escapeHtml(title)}</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-white tabular-nums">${formatBRL(total)}</div>
+            <div class="text-[11px] text-zinc-500 tabular-nums">${escapeHtml(subtitle)}</div>
+          </div>
+        </div>
+        <div class="divide-y divide-zinc-800/60" data-list-body></div>
+      `;
+
+      const body = card.querySelector('[data-list-body]');
+
+      items.forEach(item => {
+        const isSimulatedOut = type === 'expense' && state.projectWithout3Installments && item.simulavel;
+        const row = document.createElement('div');
+        row.className = `px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 transition ${isSimulatedOut ? 'opacity-40 bg-indigo-950/15' : 'hover:bg-zinc-800/30'}`;
+
+        // Esquerda: Checkbox + Texto + Tags
+        const left = document.createElement('div');
+        left.className = 'flex items-start gap-3 min-w-0 flex-1';
+
+        const checkboxBtn = document.createElement('button');
+        checkboxBtn.type = 'button';
+        checkboxBtn.setAttribute('aria-label', 'Marcar concluído');
+        checkboxBtn.className = `mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+          item.checked
+            ? 'bg-emerald-500 border-emerald-500 text-zinc-950'
+            : 'bg-surface-950 border-zinc-700 hover:border-emerald-500/70'
+        }`;
+        checkboxBtn.innerHTML = item.checked
+          ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+          : '';
+        checkboxBtn.addEventListener('click', () => {
+          item.checked = !item.checked;
+          renderAll();
+        });
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+
+        let tagsHtml = '';
+        if (item.simulavel) {
+          tagsHtml += `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 ml-1.5">Simulável</span>`;
+        }
+        if (item.scope === 'minha_parte') {
+          tagsHtml += `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25 ml-1.5">Sua 50%</span>`;
+        }
+
+        info.innerHTML = `
+          <div class="text-sm font-medium ${item.checked || isSimulatedOut ? 'line-through text-zinc-500' : 'text-zinc-100'} flex items-center flex-wrap">
+            <span>${escapeHtml(item.label)}</span>
+            ${tagsHtml}
+          </div>
+          ${item.note ? `<div class="text-xs text-zinc-500 mt-0.5">${escapeHtml(item.note)}</div>` : ''}
+        `;
+
+        left.appendChild(checkboxBtn);
+        left.appendChild(info);
+
+        // Direita: Valor editável inline + botão excluir (para itens novos)
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2 shrink-0';
+
+        if (state.editingId === item.id) {
+          const editForm = document.createElement('form');
+          editForm.className = 'flex items-center gap-1.5';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.inputMode = 'decimal';
+          input.value = item.amount.toFixed(2).replace('.', ',');
+          input.className = 'w-24 rounded-lg bg-surface-950 border border-emerald-500 px-2.5 py-1 text-right text-sm font-bold text-white tabular-nums outline-none';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'submit';
+          saveBtn.className = 'px-2 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold hover:bg-emerald-400';
+          saveBtn.textContent = 'OK';
+
+          editForm.appendChild(input);
+          editForm.appendChild(saveBtn);
+          editForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const parsed = parseBRLInput(input.value);
+            if (parsed >= 0) {
+              item.amount = Math.round(parsed * 100) / 100;
+              showToast(`${item.label} atualizado para ${formatBRL(item.amount)}`);
+            }
+            state.editingId = null;
+            renderAll();
+          });
+
+          input.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+              state.editingId = null;
+              renderAll();
+            }
+          });
+
+          right.appendChild(editForm);
+          setTimeout(() => { input.focus(); input.select(); }, 20);
+        } else {
+          const valBtn = document.createElement('button');
+          valBtn.type = 'button';
+          valBtn.title = 'Clique para editar o valor';
+          valBtn.className = `group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-bold tabular-nums transition ${
+            item.highlightEdit
+              ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20'
+              : 'text-zinc-100 hover:bg-zinc-800 border border-transparent hover:border-zinc-700'
+          } ${isSimulatedOut ? 'line-through text-zinc-500' : ''}`;
+          valBtn.innerHTML = `
+            <span>${formatBRL(item.amount)}</span>
+            <svg class="w-3.5 h-3.5 ${item.highlightEdit ? 'text-emerald-400' : 'text-zinc-500 opacity-60 group-hover:opacity-100'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          `;
+          valBtn.addEventListener('click', () => {
+            state.editingId = item.id;
+            renderLists();
+          });
+          right.appendChild(valBtn);
+
+          if (item.custom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = 'Remover lançamento';
+            delBtn.className = 'p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition';
+            delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+            delBtn.addEventListener('click', () => {
+              if (type === 'income') {
+                state.incomes = state.incomes.filter(x => x.id !== item.id);
+              } else {
+                state.expenses = state.expenses.filter(x => x.id !== item.id);
+              }
+              showToast(`"${item.label}" removido`, 'info');
+              renderAll();
+            });
+            right.appendChild(delBtn);
+          }
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        body.appendChild(row);
+      });
+
+      return card;
+    }
+
+    // =========================================================================
+    // 5. ABA 2: POSSO COMPRAR?
+    // =========================================================================
+    function updateBuyScopeButtons() {
+      const btnMinha = document.getElementById('scope-minha');
+      const btnUnif = document.getElementById('scope-unificado');
+
+      const activeCls = 'buy-scope-btn rounded-xl p-3.5 text-left border border-emerald-500 bg-emerald-500/10 transition-all';
+      const inactiveCls = 'buy-scope-btn rounded-xl p-3.5 text-left border border-zinc-800 bg-surface-950 hover:border-zinc-700 transition-all';
+
+      btnMinha.className = state.buyScope === 'minha_parte' ? activeCls : inactiveCls;
+      btnUnif.className = state.buyScope === 'unificado' ? activeCls : inactiveCls;
+    }
+
+    function updateBuySimulator() {
+      updateBuyScopeButtons();
+      const totals = computeTotals();
+      const rawVal = document.getElementById('buy-value').value;
+      const value = parseBRLInput(rawVal);
+
+      const isMyHalf = state.buyScope === 'minha_parte';
+      const baseBalance = isMyHalf ? totals.myShare : totals.freeBalanceTotal;
+      const impactOnMe = isMyHalf ? value : value / 2;
+      const afterBalance = baseBalance - value;
+      const pct = baseBalance > 0 ? (value / baseBalance) * 100 : (value > 0 ? 100 : 0);
+
+      document.getElementById('buy-before').textContent = formatBRL(baseBalance);
+      const afterEl = document.getElementById('buy-after');
+      afterEl.textContent = formatBRL(afterBalance);
+
+      document.getElementById('buy-percent').textContent = `${Math.min(999, pct).toFixed(1).replace('.', ',')}%`;
+      const bar = document.getElementById('buy-bar');
+      bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      const pill = document.getElementById('buy-status-pill');
+      const msg = document.getElementById('buy-status-message');
+      const extra = document.getElementById('buy-extra-note');
+      const confirmBtn = document.getElementById('btn-confirm-buy');
+      const card = document.getElementById('buy-verdict-card');
+
+      if (!value || value <= 0) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300';
+        pill.textContent = 'Digite um valor';
+        msg.textContent = 'Informe o valor da compra ao lado para simular instantaneamente o impacto na sua sobra livre.';
+        extra.textContent = isMyHalf
+          ? `Simulando sobre a sua metade livre (${formatBRL(totals.myShare)}).`
+          : `Simulando sobre o caixa unificado (${formatBRL(totals.freeBalanceTotal)}).`;
+        bar.className = 'h-full rounded-full bg-zinc-600 transition-all duration-300';
+        afterEl.className = 'text-lg font-bold text-zinc-300 tabular-nums mt-1';
+        card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-zinc-800/80 p-5 flex flex-col justify-between transition-colors';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      confirmBtn.disabled = false;
+
+      if (afterBalance < 0 || pct > 50) {
+        // Vermelho = Aperta o mês
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35';
+        pill.textContent = 'Aperta o mês';
+        msg.textContent = afterBalance < 0
+          ? `Essa compra estoura o saldo disponível em ${formatBRL(Math.abs(afterBalance))}. Melhor adiar ou parcelar.`
+          : `Consome mais de metade da sobra (${pct.toFixed(1).replace('.', ',')}%). Só avance se for prioridade real.`;
+        bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+        afterEl.className = 'text-lg font-bold text-rose-400 tabular-nums mt-1';
+        card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-rose-500/35 p-5 flex flex-col justify-between transition-colors';
+      } else if (pct > 20) {
+        // Amarelo = Atenção
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
+        pill.textContent = 'Atenção';
+        msg.textContent = `Cabe no orçamento, mas usa ${pct.toFixed(1).replace('.', ',')}% da sobra. Ainda restam ${formatBRL(afterBalance)} livres.`;
+        bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-300';
+        afterEl.className = 'text-lg font-bold text-amber-300 tabular-nums mt-1';
+        card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-amber-500/35 p-5 flex flex-col justify-between transition-colors';
+      } else {
+        // Verde = Tranquilo
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+        pill.textContent = 'Tranquilo';
+        msg.textContent = `Compra super saudável! Compromete apenas ${pct.toFixed(1).replace('.', ',')}% da sobra e mantém o mês folgado.`;
+        bar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+        afterEl.className = 'text-lg font-bold text-emerald-400 tabular-nums mt-1';
+        card.className = 'lg:col-span-6 rounded-2xl bg-surface-900 border border-emerald-500/35 p-5 flex flex-col justify-between transition-colors';
+      }
+
+      extra.textContent = isMyHalf
+        ? `A parte da sua mãe (${formatBRL(totals.momShare)}) permanece intacta.`
+        : `Dividido entre os dois: impacto de ${formatBRL(impactOnMe)} para você e ${formatBRL(impactOnMe)} para sua mãe.`;
+    }
+
+    // =========================================================================
+    // 6. ABA 3: SIMULADOR DE FUTURO
+    // =========================================================================
+    function updateFutureSimulator() {
+      const todayTotals = computeTotals(false);
+
+      const myFutureSalary = parseFloat(document.getElementById('slider-my-salary').value) || 2100;
+      const momFutureIncome = parseFloat(document.getElementById('slider-mom-income').value) || 3450;
+      const noBankDiscount = document.getElementById('fut-no-bank-discount').checked;
+      const noInstallments = document.getElementById('fut-no-installments').checked;
+
+      const bankBonus = noBankDiscount ? 600 : 0;
+      const effectiveMomIncome = momFutureIncome + bankBonus;
+
+      document.getElementById('fut-my-salary-val').textContent = formatBRL(myFutureSalary);
+      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomIncome);
+
+      const futureTotalIncome = myFutureSalary + effectiveMomIncome + todayTotals.vaIncome;
+      const futureExpenses = noInstallments
+        ? todayTotals.totalExpenses - todayTotals.simulaveisSum
+        : todayTotals.totalExpenses;
+
+      const futureFreeBalance = futureTotalIncome - futureExpenses;
+      const futureEach = futureFreeBalance / 2;
+      const todayEach = todayTotals.freeBalanceTotal / 2;
+
+      const totalDelta = futureFreeBalance - todayTotals.freeBalanceTotal;
+      const myDelta = Math.max(0, futureEach - todayEach);
+
+      document.getElementById('fut-today-balance').textContent = formatBRL(todayTotals.freeBalanceTotal);
+      document.getElementById('fut-future-balance').textContent = formatBRL(futureFreeBalance);
+      document.getElementById('fut-today-each').textContent = formatBRL(todayEach);
+      document.getElementById('fut-future-each').textContent = formatBRL(futureEach);
+
+      const deltaBadge = document.getElementById('fut-delta-badge');
+      const sign = totalDelta >= 0 ? '+' : '';
+      deltaBadge.textContent = `${sign}${formatBRL(totalDelta)}/mês`;
+      deltaBadge.className = totalDelta >= 0
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold tabular-nums'
+        : 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold tabular-nums';
+
+      // Barras proporcionais
+      const maxBar = Math.max(todayTotals.freeBalanceTotal, futureFreeBalance, 1);
+      document.getElementById('fut-bar-today').style.width = `${Math.max(4, (todayTotals.freeBalanceTotal / maxBar) * 100)}%`;
+      document.getElementById('fut-bar-future').style.width = `${Math.max(4, (futureFreeBalance / maxBar) * 100)}%`;
+
+      // Alocação 50 / 30 / 20 sobre a sua metade do ganho extra (ou sobre a sobra futura se não houver ganho)
+      const baseForPlan = myDelta > 0 ? myDelta : Math.max(0, futureEach);
+      const subtitleEl = document.getElementById('fut-alloc-subtitle');
+      subtitleEl.textContent = myDelta > 0
+        ? `Baseado nos +${formatBRL(myDelta)} extras da sua parte (50%) todo mês:`
+        : `Aumente o slider para ver a alocação do ganho extra (mostrando sobre ${formatBRL(baseForPlan)}):`;
+
+      const p50 = baseForPlan * 0.5;
+      const p30 = baseForPlan * 0.3;
+      const p20 = baseForPlan * 0.2;
+
+      document.getElementById('alloc-50').textContent = `${formatBRL(p50)}/mês`;
+      document.getElementById('alloc-50-year').textContent = `Em 12 meses: ${formatBRL(p50 * 12)} guardados (sem contar juros)`;
+      document.getElementById('alloc-30').textContent = `${formatBRL(p30)}/mês`;
+      document.getElementById('alloc-20').textContent = `${formatBRL(p20)}/mês`;
+    }
+
+    // =========================================================================
+    // 7. ABA 4: CONSULTOR IA (GEMINI API + FALLBACK INTELIGENTE + TOOL ACTIONS)
+    // =========================================================================
+    function buildFinancialContextSnapshot() {
+      const t = computeTotals(false);
+      const tNoParc = computeTotals(true);
+      return {
+        mes: '11/26',
+        rendaTotal: t.totalIncome,
+        rendaDinheiro: t.cashIncome,
+        valeAlimentacao: t.vaIncome,
+        despesasTotal: t.totalExpenses,
+        sobraLivreTotal: t.freeBalanceTotal,
+        suaParte50: t.myShare,
+        parteMae50: t.momShare,
+        economiaSem3Parcelas: t.simulaveisSum,
+        sobraSem3Parcelas: tNoParc.freeBalanceTotal,
+        cadaUmSem3Parcelas: tNoParc.myShare,
+        entradas: state.incomes.map(i => ({ nome: i.label, valor: i.amount, nota: i.note, recebido: i.checked })),
+        despesas: state.expenses.map(e => ({ nome: e.label, categoria: e.category, valor: e.amount, nota: e.note, pago: e.checked, simulavel: e.simulavel }))
+      };
+    }
+
+    /**
+     * Detecta ações sugeridas na mensagem do usuário para simular Function Calling (Tools)
+     */
+    function detectSuggestedToolAction(userText) {
+      const lower = userText.toLowerCase();
+      const numMatch = userText.match(/(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)/i);
+      const val = numMatch ? parseBRLInput(numMatch[1]) : 0;
+
+      if (lower.includes('luz') && val > 0) {
+        return {
+          label: `Aplicar ${formatBRL(val)} na conta de Luz`,
+          run: () => {
+            const luz = state.expenses.find(e => e.label.toLowerCase().includes('luz'));
+            if (luz) {
+              luz.amount = val;
+              renderAll();
+              showToast(`Conta de Luz atualizada para ${formatBRL(val)} via FinAgent!`);
+            }
+          }
+        };
+      }
+
+      if ((lower.includes('shampoo') || lower.includes('comprar') || lower.includes('gastar')) && val > 0) {
+        const desc = lower.includes('shampoo') ? 'Shampoo para Vanessa' : 'Compra simulada via IA';
+        return {
+          label: `Lançar "${desc}" (${formatBRL(val)}) na sua metade`,
+          run: () => {
+            state.expenses.push({
+              id: 'exp-' + Date.now(),
+              category: 'Compras & Parcelamentos',
+              label: desc,
+              amount: val,
+              note: 'Lançado via Consultor IA',
+              checked: false,
+              simulavel: false,
+              scope: 'minha_parte',
+              custom: true
+            });
+            renderAll();
+            showToast(`"${desc}" lançado na sua metade!`);
+          }
+        };
+      }
+
+      return null;
+    }
+
+    /**
+     * Fallback local inteligente caso a API esteja offline ou demore
+     */
+    function generateSmartLocalFallback(userText) {
+      const t = computeTotals(false);
+      const lower = userText.toLowerCase();
+      const numMatch = userText.match(/(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)/i);
+      const val = numMatch ? parseBRLInput(numMatch[1]) : 0;
+
+      // Cenário 1: Pergunta sobre compra (ex: shampoo R$ 65)
+      if ((lower.includes('shampoo') || lower.includes('comprar') || lower.includes('dá')) && val > 0) {
+        const afterMyHalf = t.myShare - val;
+        const pct = t.myShare > 0 ? (val / t.myShare) * 100 : 100;
+        const verdict = afterMyHalf < 0 ? 'aperta e fica negativo' : pct <= 20 ? 'super tranquilo' : pct <= 50 ? 'viável com atenção' : 'pesado para este mês';
+        return `**Veredito: ${verdict.toUpperCase()}**\n\n• **Sua metade hoje:** ${formatBRL(t.myShare)}\n• **Valor da compra:** ${formatBRL(val)} (${pct.toFixed(1).replace('.', ',')}% da sua parte)\n• **Sua metade após a compra:** **${formatBRL(afterMyHalf)}**\n\nA parte da sua mãe (${formatBRL(t.momShare)}) fica intacta. Se quiser, clique no botão abaixo para eu já lançar isso nas suas despesas!`;
+      }
+
+      // Cenário 2: Atualização da Luz
+      if (lower.includes('luz') && val > 0) {
+        const luz = state.expenses.find(e => e.label.toLowerCase().includes('luz'));
+        const oldVal = luz ? luz.amount : 300;
+        const diff = oldVal - val;
+        const newFree = t.freeBalanceTotal + diff;
+        const newEach = newFree / 2;
+        return `Com a **Luz em ${formatBRL(val)}** (diferença de ${diff >= 0 ? '+' : ''}${formatBRL(diff)} frente aos ${formatBRL(oldVal)} previstos):\n\n• **Nova Sobra Livre Total:** ${formatBRL(newFree)}\n• **Nova Divisão 50/50:** **${formatBRL(newEach)}** para cada um.\n\nQuer que eu atualize esse valor agora no painel? Só clicar no botão abaixo.`;
+      }
+
+      // Cenário 3: Aumento de salário
+      if ((lower.includes('salário') || lower.includes('salario') || lower.includes('subir')) && val > 0) {
+        const meuSalAtual = state.incomes.find(i => i.id === 'inc-3')?.amount || 2100;
+        const ganhoBruto = val - meuSalAtual;
+        const novaSobra = t.freeBalanceTotal + ganhoBruto;
+        const novaParte = novaSobra / 2;
+        const ganhoMinhaParte = Math.max(0, novaParte - t.myShare);
+        return `Se seu salário subir de ${formatBRL(meuSalAtual)} para **${formatBRL(val)}** (+${formatBRL(ganhoBruto)}):\n\n• **Nova Sobra Livre Total:** ${formatBRL(novaSobra)}\n• **Sua nova parte (50%):** **${formatBRL(novaParte)}** (+${formatBRL(ganhoMinhaParte)} extras/mês)\n\n**Plano sugerido sobre seu ganho extra:**\n• **50% Reserva (${formatBRL(ganhoMinhaParte * 0.5)}/mês):** junta ${formatBRL(ganhoMinhaParte * 6)} em 1 ano.\n• **30% Quitar parcelas/metas (${formatBRL(ganhoMinhaParte * 0.3)}/mês):** acelera o fim de Boticário/Stela.\n• **20% Lazer (${formatBRL(ganhoMinhaParte * 0.2)}/mês):** aproveita o aumento sem perder o controle.`;
+      }
+
+      // Cenário 4: Parcelas
+      if (lower.includes('parcela') || lower.includes('quitar')) {
+        return `Hoje seus **Compras & Parcelamentos** somam **${formatBRL(674.90)}/mês**.\n\n**Ordem mais inteligente para liberar caixa rápido (Método Bola de Neve):**\n1. **Boticário (R$ 90,00 — 2x):** é o mais curto, acaba primeiro.\n2. **Joia Tia Carla (R$ 149,90):** eliminando junto com Boticário, já libera **R$ 239,90/mês**.\n3. **Stela (R$ 250,00 — 4x):** quando encerrar, vocês ganham **+R$ 489,90/mês** no total (+R$ 244,95 para cada).\n\nUse o toggle **"Projetar sem as 3 parcelas"** no Painel para ver sua parte saltar para **${formatBRL(computeTotals(true).myShare)}**!`;
+      }
+
+      // Resposta genérica grounded nos dados reais
+      return `No momento (Mês 11/26), vocês têm **${formatBRL(t.totalIncome)}** de renda total e **${formatBRL(t.totalExpenses)}** em despesas.\n\n• **Sobra Livre Total:** ${formatBRL(t.freeBalanceTotal)}\n• **Sua parte (50%):** **${formatBRL(t.myShare)}**\n• **Parte da Mãe (50%):** **${formatBRL(t.momShare)}**\n\nPode me perguntar sobre qualquer compra específica, atualização de conta ou simulação de salário que eu calculo na hora!`;
+    }
+
+    /**
+     * Chamada à Gemini API (gemini-3-flash-preview) com Exponential Backoff
+     */
+    async function askGeminiAdvisor(userText) {
+      const snapshot = buildFinancialContextSnapshot();
+      const systemPrompt = `Você é o FinAgent, um Consultor Financeiro Pessoal integrado a um backend Java 21 + Spring AI.
+Responda sempre em português do Brasil (pt-BR), de forma direta, prática, amigável e concisa (máximo 3 parágrafos curtos ou bullets objetivos).
+Use EXCLUSIVAMENTE os dados financeiros reais e atualizados abaixo para fazer contas exatas em Reais (R$):
+${JSON.stringify(snapshot)}
+
+Regras importantes do orçamento do usuário:
+- Ele e a mãe unificaram renda e contas; depois de pagar as contas unificadas, dividem a sobra 50/50.
+- O Vale Alimentação (R$ 500,00) cobre 100% da verba de Comida/Mercado (R$ 500,00).
+- Este mês a Entrada 1 da mãe caiu de R$ 900 para R$ 300 por desconto bancário.
+- Formate valores em R$ e destaque números-chave em negrito com **valor**.`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userText }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            if (response.status === 429 || response.status >= 500) {
+              throw new Error('RETRYABLE_' + response.status);
+            }
+            throw new Error('NON_RETRYABLE_' + response.status);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text.trim();
+          throw new Error('EMPTY_RESPONSE');
+        } catch (err) {
+          const isRetryable = String(err.message || '').startsWith('RETRYABLE_');
+          if (isRetryable && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          // Fallback local garantindo 100% de funcionamento com os números reais
+          return generateSmartLocalFallback(userText);
+        }
+      }
+      return generateSmartLocalFallback(userText);
+    }
+
+    function formatSimpleMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendChatMessage(role, content, actionObj = null) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-in`;
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-4 py-3 text-sm leading-relaxed shadow-md'
+        : 'max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-bl-md bg-surface-850 border border-zinc-800 text-zinc-200 px-4 py-3 text-sm leading-relaxed';
+
+      bubble.innerHTML = role === 'user' ? escapeHtml(content) : formatSimpleMarkdown(content);
+
+      if (actionObj && role === 'ai') {
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'mt-3 pt-2.5 border-t border-zinc-700/60';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold transition active:scale-95';
+        btn.innerHTML = `
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>${escapeHtml(actionObj.label)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          actionObj.run();
+          btn.disabled = true;
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 text-xs font-medium cursor-default';
+          btn.innerHTML = '<span>✓ Ação aplicada ao painel</span>';
+        });
+        btnWrap.appendChild(btn);
+        bubble.appendChild(btnWrap);
+      }
+
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendTypingIndicator() {
+      const container = document.getElementById('chat-messages');
+      const el = document.createElement('div');
+      el.id = 'typing-indicator';
+      el.className = 'flex justify-start animate-in';
+      el.innerHTML = `
+        <div class="rounded-2xl rounded-bl-md bg-surface-850 border border-zinc-800 px-4 py-3 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-indigo-400 dot-1"></span>
+          <span class="w-2 h-2 rounded-full bg-indigo-400 dot-2"></span>
+          <span class="w-2 h-2 rounded-full bg-indigo-400 dot-3"></span>
+        </div>
+      `;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function handleSendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      appendChatMessage('user', trimmed);
+      document.getElementById('chat-input').value = '';
+      appendTypingIndicator();
+
+      const suggestedAction = detectSuggestedToolAction(trimmed);
+      const reply = await askGeminiAdvisor(trimmed);
+
+      const typing = document.getElementById('typing-indicator');
+      if (typing) typing.remove();
+
+      appendChatMessage('ai', reply, suggestedAction);
+    }
+
+    function initChatWelcome() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+      const t = computeTotals(false);
+      appendChatMessage(
+        'ai',
+        `Fala! Já estou conectado ao seu painel unificado de **11/26**.\n\nHoje a sobra livre está em **${formatBRL(t.freeBalanceTotal)}** (**${formatBRL(t.myShare)}** para você e **${formatBRL(t.momShare)}** para sua mãe).\n\nMande uma dúvida, simule uma compra ou clique em um dos atalhos abaixo!`
+      );
+    }
+
+    // =========================================================================
+    // 8. MODAL DE NOVO LANÇAMENTO
+    // =========================================================================
+    function setModalType(type) {
+      state.modalType = type;
+      document.querySelectorAll('.modal-type-btn').forEach(btn => {
+        const active = btn.dataset.type === type;
+        btn.className = active
+          ? 'modal-type-btn py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition'
+          : 'modal-type-btn py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+      });
+      document.getElementById('modal-category-wrap').classList.toggle('hidden', type === 'income');
+      document.getElementById('modal-scope-wrap').classList.toggle('hidden', type === 'income');
+    }
+
+    function openModal() {
+      setModalType('expense');
+      document.getElementById('new-item-form').reset();
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      setTimeout(() => document.getElementById('new-label').focus(), 40);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS E INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Navegação
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // Toggle projeção 3 parcelas
+      document.getElementById('toggle-projection').addEventListener('change', (e) => {
+        state.projectWithout3Installments = e.target.checked;
+        renderAll();
+        showToast(
+          e.target.checked
+            ? 'Projeção sem as 3 parcelas ativada (+R$ 489,90)'
+            : 'Voltando aos valores reais do mês 11/26',
+          'info'
+        );
+      });
+
+      // Modal novo lançamento
+      document.getElementById('btn-open-modal').addEventListener('click', openModal);
+      document.getElementById('mobile-quick-add').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+
+      document.querySelectorAll('.modal-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => setModalType(btn.dataset.type));
+      });
+
+      document.getElementById('new-item-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('new-label').value.trim();
+        const amount = parseBRLInput(document.getElementById('new-amount').value);
+        const note = document.getElementById('new-note').value.trim();
+
+        if (!label || amount <= 0) {
+          showToast('Informe uma descrição e um valor maior que zero.', 'info');
+          return;
+        }
+
+        if (state.modalType === 'income') {
+          state.incomes.push({
+            id: 'inc-' + Date.now(),
+            label,
+            amount: Math.round(amount * 100) / 100,
+            note,
+            checked: false,
+            owner: 'extra',
+            custom: true
+          });
+        } else {
+          state.expenses.push({
+            id: 'exp-' + Date.now(),
+            category: document.getElementById('new-category').value,
+            label,
+            amount: Math.round(amount * 100) / 100,
+            note,
+            checked: false,
+            simulavel: false,
+            scope: document.getElementById('new-scope').value,
+            custom: true
+          });
+        }
+
+        closeModal();
+        renderAll();
+        setActiveTab('painel');
+        showToast(`"${label}" (${formatBRL(amount)}) adicionado!`);
+      });
+
+      // Aba 2: Posso Comprar?
+      document.getElementById('buy-value').addEventListener('input', updateBuySimulator);
+      document.getElementById('scope-minha').addEventListener('click', () => {
+        state.buyScope = 'minha_parte';
+        updateBuySimulator();
+      });
+      document.getElementById('scope-unificado').addEventListener('click', () => {
+        state.buyScope = 'unificado';
+        updateBuySimulator();
+      });
+      document.querySelectorAll('.quick-buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('buy-value').value = Number(btn.dataset.quickVal).toFixed(2).replace('.', ',');
+          updateBuySimulator();
+        });
+      });
+
+      document.getElementById('btn-confirm-buy').addEventListener('click', () => {
+        const desc = document.getElementById('buy-desc').value.trim() || 'Compra planejada';
+        const val = parseBRLInput(document.getElementById('buy-value').value);
+        if (val <= 0) return;
+
+        state.expenses.push({
+          id: 'exp-' + Date.now(),
+          category: 'Compras & Parcelamentos',
+          label: desc,
+          amount: Math.round(val * 100) / 100,
+          note: state.buyScope === 'minha_parte' ? 'Descontado da sua metade' : 'Dividido no caixa unificado',
+          checked: false,
+          simulavel: false,
+          scope: state.buyScope,
+          custom: true
+        });
+
+        document.getElementById('buy-desc').value = '';
+        document.getElementById('buy-value').value = '';
+        renderAll();
+        showToast(`"${desc}" (${formatBRL(val)}) lançado nas despesas!`);
+        setActiveTab('painel');
+      });
+
+      // Aba 3: Futuro
+      ['slider-my-salary', 'slider-mom-income', 'fut-no-bank-discount', 'fut-no-installments'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateFutureSimulator);
+        document.getElementById(id).addEventListener('change', updateFutureSimulator);
+      });
+
+      // Aba 4: Consultor IA
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSendMessage(document.getElementById('chat-input').value);
+      });
+      document.querySelectorAll('.chat-chip').forEach(chip => {
+        chip.addEventListener('click', () => handleSendMessage(chip.textContent));
+      });
+      document.getElementById('btn-clear-chat').addEventListener('click', initChatWelcome);
+
+      // Boot inicial
+      setActiveTab('painel');
+      renderAll();
+      initChatWelcome();
+    });
+  </script>
+</body>
+</html>

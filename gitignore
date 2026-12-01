@@ -1,0 +1,14 @@
+# Compilação do Maven / Java
+target/
+
+# Arquivos de sistema do macOS
+.DS_Store
+
+# Variáveis de ambiente e chaves de API (segurança)
+.env
+application-local.yml
+
+# Configurações pessoais de IDE
+.vscode/
+.idea/
+*.iml
