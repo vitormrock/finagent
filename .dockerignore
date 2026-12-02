@@ -1,0 +1,24 @@
+# Build e artefatos locais
+target/
+*.jar
+*.war
+
+# Controle de versão e documentação não necessária no build da imagem
+.git/
+.gitignore
+gitignore
+docs/
+README.md
+AGENTS.md
+docker-compose.yml
+
+# Configurações locais e segredos
+.env
+.env.*
+application-local.yml
+
+# IDEs e arquivos temporários do sistema operacional
+.idea/
+.vscode/
+*.iml
+.DS_Store

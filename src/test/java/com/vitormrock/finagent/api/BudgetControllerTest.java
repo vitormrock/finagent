@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithMockUser(username = "vitor")
 @Transactional
 class BudgetControllerTest {
 
@@ -246,7 +248,8 @@ class BudgetControllerTest {
                 .andExpect(content().string(containsString("/api/simulate/purchase")))
                 .andExpect(content().string(containsString("/api/simulate/salary")))
                 .andExpect(content().string(containsString("/api/chat")))
-                .andExpect(content().string(containsString("budgetMutated")));
+                .andExpect(content().string(containsString("budgetMutated")))
+                .andExpect(content().string(containsString("action=\"/logout\"")));
 
         mockMvc.perform(get("/manifest.json"))
                 .andExpect(status().isOk())

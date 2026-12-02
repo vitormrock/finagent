@@ -205,14 +205,32 @@
             <div class="text-[11px] text-zinc-400 mt-0.5">Unificado • 11/26</div>
           </div>
         </div>
-        <button id="mobile-quick-add" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold active:scale-95 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Lançar
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="mobile-quick-add" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Lançar
+          </button>
+          <form action="/logout" method="post" class="inline">
+            <button type="submit" title="Encerrar sessão" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 border border-zinc-800 text-xs font-medium transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+              <span>Sair</span>
+            </button>
+          </form>
+        </div>
       </header>
 
       <!-- ÁREA DAS ABAS -->
       <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-10">
+
+        <!-- Barra discreta superior Desktop (Sair) -->
+        <div class="hidden md:flex items-center justify-end mb-3">
+          <form action="/logout" method="post" class="inline">
+            <button type="submit" id="btn-logout-desktop" title="Encerrar sessão" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70 border border-transparent hover:border-zinc-800 text-xs font-medium transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+              <span>Sair</span>
+            </button>
+          </form>
+        </div>
 
         <!-- ========================================================= -->
         <!-- ABA 1: PAINEL & CONTAS                                    -->
@@ -852,7 +870,15 @@
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         ...(options.headers || {})
       };
-      const response = await fetch(url, { ...options, headers });
+      const response = await fetch(url, {
+        credentials: 'same-origin',
+        ...options,
+        headers
+      });
+      if (response.status === 401) {
+        window.location.assign('/login');
+        throw new Error('Sessão expirada. Faça login novamente.');
+      }
       if (!response.ok) {
         let errMsg = `Erro HTTP ${response.status}`;
         try {

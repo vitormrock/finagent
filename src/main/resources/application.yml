@@ -2,9 +2,9 @@ spring:
   application:
     name: finagent
   datasource:
-    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:finagent}}
-    username: ${DB_USER:finagent}
-    password: ${DB_PASSWORD:finagent}
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:finagent}}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:finagent}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:finagent}}
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
@@ -26,9 +26,20 @@ spring:
     generator:
       write-bigdecimal-as-plain: true
 
+finagent:
+  security:
+    username: ${APP_USERNAME:vitor}
+    password: ${APP_PASSWORD:finagent123}
+
 server:
   port: ${PORT:8080}
+  forward-headers-strategy: framework
   servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
     encoding:
       charset: UTF-8
       enabled: true
