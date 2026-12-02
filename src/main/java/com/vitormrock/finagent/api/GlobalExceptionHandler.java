@@ -1,5 +1,6 @@
 package com.vitormrock.finagent.api;
 
+import com.vitormrock.finagent.ai.AiConfigurationException;
 import com.vitormrock.finagent.domain.BudgetNotFoundException;
 import com.vitormrock.finagent.domain.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,6 +29,14 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(AiConfigurationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiConfiguration(
+            AiConfigurationException ex,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request.getRequestURI());
     }
 
     @ExceptionHandler({

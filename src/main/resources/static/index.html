@@ -905,12 +905,14 @@
       }
     }
 
-    async function loadBudgetFromServer() {
+    async function loadBudgetFromServer(options = { initChat: true }) {
       try {
         const data = await apiRequest(`/api/budget/${BUDGET_PERIOD}`);
         applyBudgetResponse(data);
         renderAll();
-        initChatWelcome();
+        if (options.initChat) {
+          initChatWelcome();
+        }
       } catch (err) {
         state.loading = false;
         showToast(`Falha ao carregar orçamento: ${err.message}`, 'info');
@@ -1710,7 +1712,13 @@
     }
 
     async function askGeminiAdvisor(userText) {
-      return generateSmartLocalFallback(userText);
+      return apiRequest('/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          yearMonth: state.yearMonth,
+          message: userText
+        })
+      });
     }
 
     function formatSimpleMarkdown(text) {
@@ -1780,17 +1788,33 @@
       const trimmed = text.trim();
       if (!trimmed) return;
 
+      const sendBtn = document.getElementById('chat-send-btn');
       appendChatMessage('user', trimmed);
       document.getElementById('chat-input').value = '';
       appendTypingIndicator();
+      sendBtn.disabled = true;
 
-      const suggestedAction = detectSuggestedToolAction(trimmed);
-      const reply = await askGeminiAdvisor(trimmed);
+      try {
+        const chatRes = await askGeminiAdvisor(trimmed);
+        const typing = document.getElementById('typing-indicator');
+        if (typing) typing.remove();
 
-      const typing = document.getElementById('typing-indicator');
-      if (typing) typing.remove();
-
-      appendChatMessage('ai', reply, suggestedAction);
+        if (chatRes.budgetMutated) {
+          await loadBudgetFromServer({ initChat: false });
+          showToast('Orçamento atualizado na tela pelo Consultor IA!');
+          appendChatMessage('ai', chatRes.reply, null);
+        } else {
+          const suggestedAction = detectSuggestedToolAction(trimmed);
+          appendChatMessage('ai', chatRes.reply, suggestedAction);
+        }
+      } catch (err) {
+        const typing = document.getElementById('typing-indicator');
+        if (typing) typing.remove();
+        showToast(err.message, 'info');
+        appendChatMessage('ai', `**Aviso:** ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+      }
     }
 
     function initChatWelcome() {

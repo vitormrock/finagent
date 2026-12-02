@@ -244,7 +244,9 @@ class BudgetControllerTest {
                 .andExpect(content().string(containsString("href=\"/manifest.json\"")))
                 .andExpect(content().string(containsString("/api/budget/")))
                 .andExpect(content().string(containsString("/api/simulate/purchase")))
-                .andExpect(content().string(containsString("/api/simulate/salary")));
+                .andExpect(content().string(containsString("/api/simulate/salary")))
+                .andExpect(content().string(containsString("/api/chat")))
+                .andExpect(content().string(containsString("budgetMutated")));
 
         mockMvc.perform(get("/manifest.json"))
                 .andExpect(status().isOk())
