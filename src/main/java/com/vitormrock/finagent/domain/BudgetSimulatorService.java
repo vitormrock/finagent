@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Serviço de domínio responsável pelas simulações financeiras sem persistir alterações:
- * 1. Simulador "Posso Comprar?" com semáforo SAFE, CAUTION e DANGER.
- * 2. Simulador de aumento de salário futuro com plano 50/30/20 sobre a sobra extra.
+ * Serviço de domínio responsável pelas simulações financeiras isoladas por família/usuário:
+ * 1. Simulador "Cabe no Bolso?" com semáforo SAFE, CAUTION e DANGER.
+ * 2. Simulador de planos futuros com divisão 50/30/20 sobre o ganho extra.
  */
 @Service
 public class BudgetSimulatorService {
@@ -29,11 +29,13 @@ public class BudgetSimulatorService {
 
     @Transactional(readOnly = true)
     public PurchaseSimulationResult simulatePurchase(
+            String userId,
             YearMonth yearMonth,
             String description,
             BigDecimal amount,
             ExpenseScope scope
     ) {
+        Objects.requireNonNull(userId, "UserId must not be null");
         YearMonth effectivePeriod = yearMonth != null ? yearMonth : DEFAULT_REFERENCE_PERIOD;
         ExpenseScope effectiveScope = scope != null ? scope : ExpenseScope.USER_SHARE;
         String effectiveDescription = (description == null || description.isBlank())
@@ -41,8 +43,8 @@ public class BudgetSimulatorService {
                 : description.trim();
         BigDecimal scaledAmount = Money.scale(amount);
 
-        MonthlyBudget budget = budgetRepository.findByYearMonth(effectivePeriod)
-                .orElseThrow(() -> new BudgetNotFoundException(effectivePeriod));
+        MonthlyBudget budget = budgetRepository.findByUserAndYearMonth(userId, effectivePeriod)
+                .orElseGet(() -> new MonthlyBudget(effectivePeriod, List.of(), List.of()));
 
         BudgetScenarioResult before = calculatorService.calculate(budget).current();
 
@@ -79,20 +81,19 @@ public class BudgetSimulatorService {
                 ? Money.HUNDRED
                 : Money.percentage(scaledAmount, balanceBefore);
 
-        // Regra do semáforo: DANGER se saldo ficar negativo ou comprometer > 50%; CAUTION > 20%; SAFE <= 20%
         PurchaseSemaphore semaphore;
         String recommendation;
         if (balanceAfter.compareTo(Money.ZERO) < 0 || compromisedPct.compareTo(Money.FIFTY) > 0) {
             semaphore = PurchaseSemaphore.DANGER;
             recommendation = balanceAfter.compareTo(Money.ZERO) < 0
-                    ? "Compra estoura o saldo disponível do mês. Recomendado adiar ou renegociar."
-                    : "Compra consome mais da metade da sobra disponível. Só avance se for prioridade essencial.";
+                    ? "Essa compra passa do valor livre que vocês têm hoje. Vale esperar o próximo mês ou combinar juntos."
+                    : "Essa compra usa mais da metade do dinheiro livre. Só vale seguir se for algo realmente urgente.";
         } else if (compromisedPct.compareTo(Money.TWENTY) > 0) {
             semaphore = PurchaseSemaphore.CAUTION;
-            recommendation = "Cabe no orçamento, mas exige atenção pois compromete parcela relevante da sobra.";
+            recommendation = "Cabe no bolso, mas usa uma fatia importante do que sobrou. Bom seguir com cuidado.";
         } else {
             semaphore = PurchaseSemaphore.SAFE;
-            recommendation = "Compra saudável! Compromete até 20% da sobra e mantém o orçamento folgado.";
+            recommendation = "Cabe tranquilo no bolso! Usa até 20% do valor livre e mantém o mês leve.";
         }
 
         return new PurchaseSimulationResult(
@@ -113,17 +114,19 @@ public class BudgetSimulatorService {
 
     @Transactional(readOnly = true)
     public SalarySimulationResult simulateSalaryIncrease(
+            String userId,
             YearMonth yearMonth,
             BigDecimal newUserSalary,
             BigDecimal newMotherCashIncome,
             boolean removeBankDiscount,
             boolean excludeInstallments
     ) {
+        Objects.requireNonNull(userId, "UserId must not be null");
         YearMonth effectivePeriod = yearMonth != null ? yearMonth : DEFAULT_REFERENCE_PERIOD;
         BigDecimal scaledNewUserSalary = Money.scale(newUserSalary);
 
-        MonthlyBudget budget = budgetRepository.findByYearMonth(effectivePeriod)
-                .orElseThrow(() -> new BudgetNotFoundException(effectivePeriod));
+        MonthlyBudget budget = budgetRepository.findByUserAndYearMonth(userId, effectivePeriod)
+                .orElseGet(() -> new MonthlyBudget(effectivePeriod, List.of(), List.of()));
 
         BudgetScenarioResult current = calculatorService.calculate(budget).current();
 
@@ -156,7 +159,7 @@ public class BudgetSimulatorService {
         List<IncomeEntry> simulatedIncomes = new ArrayList<>();
         simulatedIncomes.add(new IncomeEntry(
                 "sim-inc-user",
-                "Salário Futuro Simulado",
+                "Sua Renda Simulada",
                 scaledNewUserSalary,
                 null,
                 1,
@@ -167,7 +170,7 @@ public class BudgetSimulatorService {
         ));
         simulatedIncomes.add(new IncomeEntry(
                 "sim-inc-mother",
-                "Renda Mãe Simulada",
+                "Renda Familiar Simulada",
                 effectiveMotherCash.add(otherCash),
                 null,
                 1,
@@ -202,7 +205,6 @@ public class BudgetSimulatorService {
         BigDecimal totalExtraGain = simulated.freeBalance().subtract(current.freeBalance());
         BigDecimal userExtraGain = simulated.userShare().subtract(current.userShare()).max(Money.ZERO);
 
-        // Regra 50/30/20 sobre a sobra extra mensal individual (50% Reserva, 30% Metas/Parcelas, 20% Lazer)
         BigDecimal emergency50 = Money.multiply(userExtraGain, Money.RATIO_50);
         BigDecimal emergencyAnnual = Money.multiply(emergency50, Money.TWELVE);
         BigDecimal goals30 = Money.multiply(userExtraGain, Money.RATIO_30);

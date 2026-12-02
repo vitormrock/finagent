@@ -1,14 +1,14 @@
 {
-  "name": "FinAgent — Controle Financeiro Unificado",
+  "name": "Casa em Dia — FinAgent",
   "short_name": "FinAgent",
-  "description": "Controle financeiro unificado 50/50 com simuladores e Consultor IA.",
+  "description": "Contas da casa organizadas em família, sem brigas e em união.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#14110F",
+  "theme_color": "#14110F",
   "lang": "pt-BR",
   "icons": [
     {

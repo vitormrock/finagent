@@ -10,10 +10,12 @@ import com.vitormrock.finagent.domain.BudgetSimulatorService;
 import com.vitormrock.finagent.domain.ExpenseCategory;
 import com.vitormrock.finagent.domain.ExpenseEntry;
 import com.vitormrock.finagent.domain.ExpenseScope;
+import com.vitormrock.finagent.domain.FamilyAccount;
 import com.vitormrock.finagent.domain.Money;
 import com.vitormrock.finagent.domain.PurchaseSimulationResult;
 import com.vitormrock.finagent.domain.ResourceNotFoundException;
 import com.vitormrock.finagent.domain.SalarySimulationResult;
+import com.vitormrock.finagent.security.AuthenticatedUserProvider;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
@@ -26,8 +28,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Ferramentas financeiras (@Tool) expostas ao modelo Gemini via Spring AI para consulta real
- * e mutação transacional sobre o banco de dados PostgreSQL usando BigDecimal.
+ * Ferramentas financeiras (@Tool) expostas ao Gemini via Spring AI, isoladas estritamente
+ * para os dados da família autenticada.
  */
 @Component
 public class FinancialTools {
@@ -35,45 +37,51 @@ public class FinancialTools {
     private final BudgetService budgetService;
     private final BudgetSimulatorService simulatorService;
     private final ToolExecutionTracker executionTracker;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
 
     public FinancialTools(
             BudgetService budgetService,
             BudgetSimulatorService simulatorService,
-            ToolExecutionTracker executionTracker
+            ToolExecutionTracker executionTracker,
+            AuthenticatedUserProvider authenticatedUserProvider
     ) {
         this.budgetService = Objects.requireNonNull(budgetService);
         this.simulatorService = Objects.requireNonNull(simulatorService);
         this.executionTracker = Objects.requireNonNull(executionTracker);
+        this.authenticatedUserProvider = Objects.requireNonNull(authenticatedUserProvider);
     }
 
-    @Tool(description = "Consulta o resumo completo do orçamento mensal (entradas, despesas, sobra livre, regra do Vale Alimentação, divisão 50/50 entre usuário e mãe e projeção sem as 3 parcelas).")
+    @Tool(description = "Consulta o resumo completo das contas da casa no mês (entradas, contas, dinheiro livre, Vale Alimentação, divisão 50/50 e cenário sem as parcelas que vão acabar).")
     public BudgetResponse getBudgetSummary(
             @ToolParam(description = "Período no formato YYYY-MM. Se omitido, usa 2026-11.", required = false)
             String yearMonth
     ) {
+        FamilyAccount account = resolveCurrentAccount();
         executionTracker.recordReadTool("getBudgetSummary");
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
-        BudgetOverview overview = budgetService.getBudgetOverview(targetPeriod);
+        BudgetOverview overview = budgetService.getBudgetOverview(account, targetPeriod);
         return BudgetResponse.fromDomain(overview);
     }
 
-    @Tool(description = "Atualiza o valor em Reais (com centavos), o status de pagamento (paid) ou a descrição de uma despesa existente, localizando pelo ID (ex: exp-3) ou pelo nome da conta (ex: Luz, Aluguel, Internet).")
+    @Tool(description = "Atualiza o valor em Reais (com centavos), se já foi paga (paid) ou o nome de uma conta existente da família autenticada.")
     public ExpenseMutationResponse updateExpense(
-            @ToolParam(description = "ID da despesa (ex: exp-3) ou parte do nome da conta (ex: Luz)")
+            @ToolParam(description = "ID da conta (ex: exp-3) ou nome da conta (ex: Luz, Aluguel, Internet)")
             String expenseIdOrName,
-            @ToolParam(description = "Novo valor em Reais com centavos (ex: 268.50). Opcional se quiser apenas alterar paid ou descrição.", required = false)
+            @ToolParam(description = "Novo valor em Reais com centavos (ex: 268.50). Opcional.", required = false)
             BigDecimal newAmount,
-            @ToolParam(description = "Novo status de pagamento: true para paga, false para pendente. Opcional.", required = false)
+            @ToolParam(description = "Status pago: true para paga, false para pendente. Opcional.", required = false)
             Boolean paid,
-            @ToolParam(description = "Nova descrição da despesa. Opcional.", required = false)
+            @ToolParam(description = "Novo nome/descrição da conta. Opcional.", required = false)
             String newDescription,
-            @ToolParam(description = "Período YYYY-MM usado ao buscar despesa pelo nome. Padrão: 2026-11.", required = false)
+            @ToolParam(description = "Período YYYY-MM usado ao buscar pelo nome. Padrão: 2026-11.", required = false)
             String yearMonth
     ) {
+        FamilyAccount account = resolveCurrentAccount();
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
-        String resolvedId = resolveExpenseId(targetPeriod, expenseIdOrName);
+        String resolvedId = resolveExpenseId(account, targetPeriod, expenseIdOrName);
 
         BudgetService.ExpenseMutationResult result = budgetService.updateExpense(
+                account,
                 resolvedId,
                 newAmount != null ? Money.scale(newAmount) : null,
                 paid,
@@ -85,26 +93,28 @@ public class FinancialTools {
         return ExpenseMutationResponse.fromDomain(result);
     }
 
-    @Tool(description = "Lança e persiste uma nova despesa no orçamento mensal, escolhendo se o valor abate do caixa unificado (UNIFIED, divide 50/50) ou apenas da metade individual (USER_SHARE ou MOTHER_SHARE).")
+    @Tool(description = "Adiciona uma nova conta/despesa na casa da família autenticada, escolhendo se divide meio a meio (UNIFIED) ou sai só de uma pessoa (USER_SHARE ou MOTHER_SHARE).")
     public ExpenseMutationResponse createExpense(
-            @ToolParam(description = "Descrição clara da despesa, ex: Shampoo para Vanessa")
+            @ToolParam(description = "Nome da conta ou gasto, ex: Shampoo para Vanessa")
             String description,
-            @ToolParam(description = "Valor da despesa em Reais, ex: 65.00")
+            @ToolParam(description = "Valor em Reais, ex: 65.00")
             BigDecimal amount,
             @ToolParam(description = "Categoria: ALIMENTACAO, MORADIA_ESSENCIAIS, SAUDE_ROTINA ou COMPRAS_PARCELAMENTOS", required = false)
             ExpenseCategory category,
-            @ToolParam(description = "Escopo de abatimento: UNIFIED (caixa unificado 50/50), USER_SHARE (apenas metade do usuário) ou MOTHER_SHARE (apenas metade da mãe)", required = false)
+            @ToolParam(description = "Quem paga: UNIFIED (conta da casa dividida 50/50), USER_SHARE (só da sua parte) ou MOTHER_SHARE", required = false)
             ExpenseScope scope,
-            @ToolParam(description = "Observação adicional opcional", required = false)
+            @ToolParam(description = "Observação opcional", required = false)
             String note,
             @ToolParam(description = "Período YYYY-MM. Padrão: 2026-11.", required = false)
             String yearMonth
     ) {
+        FamilyAccount account = resolveCurrentAccount();
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
         ExpenseCategory effectiveCategory = category != null ? category : ExpenseCategory.COMPRAS_PARCELAMENTOS;
         ExpenseScope effectiveScope = scope != null ? scope : ExpenseScope.USER_SHARE;
 
         BudgetService.ExpenseMutationResult result = budgetService.createExpense(
+                account,
                 targetPeriod,
                 description,
                 Money.scale(amount),
@@ -112,26 +122,28 @@ public class FinancialTools {
                 effectiveScope,
                 false,
                 false,
-                note != null ? note : "Lançado via Consultor IA"
+                note != null ? note : "Adicionado pela conversa com a IA"
         );
         executionTracker.recordMutatingTool("createExpense");
         return ExpenseMutationResponse.fromDomain(result);
     }
 
-    @Tool(description = "Simula o impacto de uma compra ('Posso comprar?') sem gravar no banco, retornando o semáforo (SAFE, CAUTION ou DANGER), percentual comprometido e novo saldo.")
+    @Tool(description = "Testa se uma compra cabe no bolso sem salvar no banco, retornando o semáforo (SAFE, CAUTION ou DANGER) e quanto sobra depois.")
     public PurchaseSimulationResponse simulatePurchase(
-            @ToolParam(description = "Descrição da compra planejada, ex: Shampoo para Vanessa")
+            @ToolParam(description = "O que deseja comprar, ex: Shampoo")
             String description,
-            @ToolParam(description = "Valor da compra em Reais, ex: 65.00")
+            @ToolParam(description = "Valor em Reais, ex: 65.00")
             BigDecimal amount,
-            @ToolParam(description = "Escopo: USER_SHARE (padrão, metade do usuário), UNIFIED (caixa unificado) ou MOTHER_SHARE", required = false)
+            @ToolParam(description = "De onde sai: USER_SHARE (padrão, só da sua parte), UNIFIED (dividido pelos dois) ou MOTHER_SHARE", required = false)
             ExpenseScope scope,
             @ToolParam(description = "Período YYYY-MM. Padrão: 2026-11.", required = false)
             String yearMonth
     ) {
+        FamilyAccount account = resolveCurrentAccount();
         executionTracker.recordReadTool("simulatePurchase");
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
         PurchaseSimulationResult result = simulatorService.simulatePurchase(
+                account.id(),
                 targetPeriod,
                 description,
                 Money.scale(amount),
@@ -140,22 +152,24 @@ public class FinancialTools {
         return PurchaseSimulationResponse.fromDomain(result);
     }
 
-    @Tool(description = "Simula um aumento de salário futuro do usuário e calcula a nova sobra livre, a nova divisão 50/50 e a sugestão de alocação 50/30/20 (Reserva, Metas/Parcelas e Lazer) sobre a sobra extra.")
+    @Tool(description = "Simula aumento de renda/salário no futuro e sugere como dividir o ganho extra (50% guardar, 30% quitar parcelas/sonhos, 20% aproveitar a vida).")
     public SalarySimulationResponse simulateSalaryIncrease(
-            @ToolParam(description = "Novo salário mensal simulado do usuário em Reais, ex: 3500.00")
+            @ToolParam(description = "Novo valor de salário mensal em Reais, ex: 3500.00")
             BigDecimal newUserSalary,
-            @ToolParam(description = "Nova renda em dinheiro simulada da mãe (opcional)", required = false)
+            @ToolParam(description = "Nova renda da outra pessoa da casa (opcional)", required = false)
             BigDecimal newMotherCashIncome,
-            @ToolParam(description = "Se true, remove o desconto bancário de R$ 600 da Entrada 1 da mãe", required = false)
+            @ToolParam(description = "Se true, considera o fim do desconto bancário na entrada", required = false)
             Boolean removeBankDiscount,
-            @ToolParam(description = "Se true, exclui as 3 parcelas marcadas com excludeInProjection", required = false)
+            @ToolParam(description = "Se true, simula sem as parcelas que vão acabar", required = false)
             Boolean excludeInstallments,
             @ToolParam(description = "Período YYYY-MM. Padrão: 2026-11.", required = false)
             String yearMonth
     ) {
+        FamilyAccount account = resolveCurrentAccount();
         executionTracker.recordReadTool("simulateSalaryIncrease");
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
         SalarySimulationResult result = simulatorService.simulateSalaryIncrease(
+                account.id(),
                 targetPeriod,
                 Money.scale(newUserSalary),
                 newMotherCashIncome != null ? Money.scale(newMotherCashIncome) : null,
@@ -165,6 +179,11 @@ public class FinancialTools {
         return SalarySimulationResponse.fromDomain(result);
     }
 
+    private FamilyAccount resolveCurrentAccount() {
+        return executionTracker.getCurrentAccount()
+                .orElseGet(authenticatedUserProvider::getAuthenticatedAccount);
+    }
+
     private YearMonth parsePeriodOrDefault(String yearMonth) {
         if (yearMonth == null || yearMonth.isBlank()) {
             return BudgetSimulatorService.DEFAULT_REFERENCE_PERIOD;
@@ -172,12 +191,12 @@ public class FinancialTools {
         return YearMonth.parse(yearMonth.trim());
     }
 
-    private String resolveExpenseId(YearMonth period, String idOrName) {
+    private String resolveExpenseId(FamilyAccount account, YearMonth period, String idOrName) {
         if (idOrName == null || idOrName.isBlank()) {
-            throw new IllegalArgumentException("Informe o ID ou o nome da despesa");
+            throw new IllegalArgumentException("Informe o identificador ou o nome da conta");
         }
         String trimmed = idOrName.trim();
-        List<ExpenseEntry> activeExpenses = budgetService.getBudgetOverview(period).budget().expenses().stream()
+        List<ExpenseEntry> activeExpenses = budgetService.getBudgetOverview(account, period).budget().expenses().stream()
                 .filter(ExpenseEntry::active)
                 .toList();
 

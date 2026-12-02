@@ -2,6 +2,8 @@ package com.vitormrock.finagent.api;
 
 import com.vitormrock.finagent.domain.BudgetOverview;
 import com.vitormrock.finagent.domain.BudgetService;
+import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.security.AuthenticatedUserProvider;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.YearMonth;
 
 /**
- * Controller REST enxuto para exposição do orçamento consolidado por período (YYYY-MM).
+ * Controller REST enxuto para exposição do orçamento isolado da família autenticada.
  */
 @RestController
 @RequestMapping("/api/budget")
@@ -19,14 +21,17 @@ import java.time.YearMonth;
 public class BudgetController {
 
     private final BudgetService budgetService;
+    private final AuthenticatedUserProvider userProvider;
 
-    public BudgetController(BudgetService budgetService) {
+    public BudgetController(BudgetService budgetService, AuthenticatedUserProvider userProvider) {
         this.budgetService = budgetService;
+        this.userProvider = userProvider;
     }
 
     @GetMapping("/{yearMonth}")
     public BudgetResponse getBudget(@PathVariable YearMonth yearMonth) {
-        BudgetOverview overview = budgetService.getBudgetOverview(yearMonth);
+        FamilyAccount account = userProvider.getAuthenticatedAccount();
+        BudgetOverview overview = budgetService.getBudgetOverview(account, yearMonth);
         return BudgetResponse.fromDomain(overview);
     }
 }

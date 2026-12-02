@@ -21,7 +21,7 @@ spring:
         api-key: ${GEMINI_API_KEY:UNSET}
         chat:
           options:
-            model: ${GEMINI_MODEL:gemini-2.5-flash}
+            model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
   jackson:
     generator:
       write-bigdecimal-as-plain: true

@@ -11,8 +11,8 @@ public interface SpringDataIncomeRepository extends JpaRepository<IncomeJpaEntit
 
     List<IncomeJpaEntity> findByBudgetIdOrderBySortOrderAscIdAsc(String budgetId);
 
-    @Query("SELECT i FROM IncomeJpaEntity i JOIN FETCH i.budget WHERE i.id = :id")
-    Optional<IncomeJpaEntity> findWithBudgetById(@Param("id") String id);
+    @Query("SELECT i FROM IncomeJpaEntity i JOIN FETCH i.budget b WHERE i.id = :id AND b.user.id = :userId")
+    Optional<IncomeJpaEntity> findWithBudgetByIdAndUserId(@Param("id") String id, @Param("userId") String userId);
 
     @Query("SELECT COALESCE(MAX(i.sortOrder), 0) FROM IncomeJpaEntity i WHERE i.budget.id = :budgetId")
     int findMaxSortOrderByBudgetId(@Param("budgetId") String budgetId);

@@ -1,6 +1,8 @@
 package com.vitormrock.finagent.api;
 
 import com.vitormrock.finagent.ai.FinancialAdvisorService;
+import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.security.AuthenticatedUserProvider;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Controller REST enxuto para interação com o Consultor Financeiro IA (Spring AI + Gemini).
+ * Controller REST enxuto para interação com o Consultor Financeiro IA da família autenticada.
  */
 @RestController
 @RequestMapping("/api/chat")
@@ -17,14 +19,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChatController {
 
     private final FinancialAdvisorService advisorService;
+    private final AuthenticatedUserProvider userProvider;
 
-    public ChatController(FinancialAdvisorService advisorService) {
+    public ChatController(FinancialAdvisorService advisorService, AuthenticatedUserProvider userProvider) {
         this.advisorService = advisorService;
+        this.userProvider = userProvider;
     }
 
     @PostMapping
     public ChatResponse chat(@Valid @RequestBody ChatRequest request) {
-        FinancialAdvisorService.AdvisorReply reply = advisorService.chat(request.yearMonth(), request.message());
+        FamilyAccount account = userProvider.getAuthenticatedAccount();
+        FinancialAdvisorService.AdvisorReply reply = advisorService.chat(
+                account,
+                request.yearMonth(),
+                request.message()
+        );
         return ChatResponse.fromDomain(reply);
     }
 }

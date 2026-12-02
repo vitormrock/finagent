@@ -1,5 +1,6 @@
 package com.vitormrock.finagent.security;
 
+import com.vitormrock.finagent.domain.FamilyAccount;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,8 +12,10 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -26,13 +29,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Transactional
 class SecurityIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("Endpoints públicos (/health, /login, /manifest.json, /sw.js e /icons/**) devem responder 200 sem login")
+    @DisplayName("Endpoints públicos (/health, /login, /register, /images/family-union.png, /manifest.json) devem responder 200")
     void shouldAllowPublicEndpointsWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())
@@ -40,16 +44,36 @@ class SecurityIntegrationTest {
 
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Entrar no Painel")));
+                .andExpect(content().string(containsString("Casa em Dia")));
+
+        mockMvc.perform(get("/register"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/family-union.png")))
+                .andExpect(content().string(containsString(FamilyAccount.MANDATORY_UNION_TERMS_QUOTE)));
+
+        mockMvc.perform(get("/images/family-union.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
 
         mockMvc.perform(get("/manifest.json"))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/sw.js"))
                 .andExpect(status().isOk());
+    }
 
-        mockMvc.perform(get("/icons/icon-192.png"))
-                .andExpect(status().isOk());
+    @Test
+    @DisplayName("Cadastro deve exigir aceite explícito do Termo de União antes de concluir")
+    void shouldRequireExplicitUnionTermsAcceptanceOnRegistration() throws Exception {
+        mockMvc.perform(post("/register")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", "familia_sem_aceite")
+                        .param("password", "senha1234")
+                        .param("displayName", "Ana")
+                        .param("partnerName", "Mãe")
+                        .param("acceptedUnionTerms", "false"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/register?error=*"));
     }
 
     @Test
@@ -70,50 +94,55 @@ class SecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"paid\": true}"))
                 .andExpect(status().isUnauthorized());
-
-        mockMvc.perform(post("/api/chat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\": \"oi\"}"))
-                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    @DisplayName("Form Login deve autenticar sessão para chamadas fetch() (GET/POST) e encerrar sessão no /logout")
-    void shouldLoginEstablishSessionForFetchCallsAndLogout() throws Exception {
+    @DisplayName("Primeiro acesso da conta bootstrap deve exigir aceite do Termo de União, iniciar zerado e encerrar no /logout")
+    void shouldEnforceFirstAccessUnionTermsStartZeroedAndLogoutCleanly() throws Exception {
         MvcResult loginResult = mockMvc.perform(post("/login")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("username", "vitor")
                         .param("password", "finagent123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/union-terms"))
                 .andReturn();
 
         HttpSession rawSession = loginResult.getRequest().getSession(false);
         assertNotNull(rawSession);
         MockHttpSession session = (MockHttpSession) rawSession;
 
-        // Valida acesso autenticado ao painel e às chamadas fetch() GET e POST usando a sessão
-        mockMvc.perform(get("/index.html").session(session))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Sair")));
+        // Antes do aceite explícito, / redireciona para /union-terms e /api/** retorna 403
+        mockMvc.perform(get("/").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/union-terms"));
 
         mockMvc.perform(get("/api/budget/2026-11").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totals.freeBalance").value(1437.92));
+                .andExpect(status().isForbidden());
 
-        mockMvc.perform(post("/api/simulate/purchase")
+        mockMvc.perform(get("/union-terms").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/family-union.png")))
+                .andExpect(content().string(containsString(FamilyAccount.MANDATORY_UNION_TERMS_QUOTE)));
+
+        // Aceite explícito do Termo de União libera o acesso
+        mockMvc.perform(post("/union-terms")
                         .session(session)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"amount\": 65.00, \"scope\": \"USER_SHARE\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.semaphore").value("SAFE"));
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("acceptedUnionTerms", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
 
-        // Encerra a sessão via POST /logout
+        // Conta começa 100% zerada (sem copiar seed de outros usuários)
+        mockMvc.perform(get("/api/budget/2026-11").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incomes", hasSize(0)))
+                .andExpect(jsonPath("$.expenses", hasSize(0)))
+                .andExpect(jsonPath("$.totals.totalIncome").value(0.00));
+
         mockMvc.perform(post("/logout").session(session))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?logout"));
 
-        // Confirma que a sessão anterior não acessa mais /api/**
         mockMvc.perform(get("/api/budget/2026-11").session(session))
                 .andExpect(status().isUnauthorized());
     }

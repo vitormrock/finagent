@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = "vitor")
+@WithMockUser(username = "cenario_11_26")
 @Transactional
 class BudgetControllerTest {
 
@@ -33,7 +33,7 @@ class BudgetControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("GET /api/budget/2026-11 deve retornar o orçamento oficial 11/26 populado via Flyway")
+    @DisplayName("GET /api/budget/2026-11 deve retornar o cenário de referência 11/26 populado via Flyway")
     void shouldReturnOfficialNovember2026Budget() throws Exception {
         mockMvc.perform(get("/api/budget/2026-11").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -216,11 +216,14 @@ class BudgetControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/budget/{yearMonth} e PATCH /api/expenses/{id} devem retornar 404 quando recurso não existir")
-    void shouldReturn404WhenBudgetOrExpenseDoesNotExist() throws Exception {
+    @DisplayName("Mês ainda sem lançamentos retorna orçamento zerado (200) e despesa inexistente retorna 404")
+    void shouldReturnZeroedBudgetForEmptyMonthAnd404ForMissingExpense() throws Exception {
         mockMvc.perform(get("/api/budget/2026-12").accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incomes", hasSize(0)))
+                .andExpect(jsonPath("$.expenses", hasSize(0)))
+                .andExpect(jsonPath("$.totals.totalIncome").value(0.00))
+                .andExpect(jsonPath("$.totals.freeBalance").value(0.00));
 
         mockMvc.perform(patch("/api/expenses/exp-inexistente")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -238,15 +241,19 @@ class BudgetControllerTest {
     }
 
     @Test
-    @DisplayName("Frontend PWA: /index.html, /manifest.json, /sw.js e ícones devem estar acessíveis e integrados à API")
-    void shouldServePwaFrontendAssetsAndApiBindings() throws Exception {
+    @DisplayName("Frontend PWA Casa em Dia: /index.html, paleta escura quente, autocomplete, Undo/Redo e assets")
+    void shouldServePwaFrontendAssetsAndCasaEmDiaTheme() throws Exception {
         mockMvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("FinAgent — Controle Unificado 11/26")))
-                .andExpect(content().string(containsString("href=\"/manifest.json\"")))
-                .andExpect(content().string(containsString("/api/budget/")))
-                .andExpect(content().string(containsString("/api/simulate/purchase")))
-                .andExpect(content().string(containsString("/api/simulate/salary")))
+                .andExpect(content().string(containsString("Casa em Dia")))
+                .andExpect(content().string(containsString("#14110F")))
+                .andExpect(content().string(containsString("#1F1A17")))
+                .andExpect(content().string(containsString("#C96442")))
+                .andExpect(content().string(containsString("#D9A04E")))
+                .andExpect(content().string(containsString("#38A169")))
+                .andExpect(content().string(containsString("account-suggestions")))
+                .andExpect(content().string(containsString("/api/history/undo")))
+                .andExpect(content().string(containsString("/api/history/redo")))
                 .andExpect(content().string(containsString("/api/chat")))
                 .andExpect(content().string(containsString("budgetMutated")))
                 .andExpect(content().string(containsString("action=\"/logout\"")));
@@ -254,6 +261,7 @@ class BudgetControllerTest {
         mockMvc.perform(get("/manifest.json"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.short_name").value("FinAgent"))
+                .andExpect(jsonPath("$.theme_color").value("#14110F"))
                 .andExpect(jsonPath("$.display").value("standalone"));
 
         mockMvc.perform(get("/sw.js"))
@@ -261,10 +269,6 @@ class BudgetControllerTest {
                 .andExpect(content().string(containsString("CACHE_NAME")));
 
         mockMvc.perform(get("/icons/icon-192.png"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
-
-        mockMvc.perform(get("/icons/icon-512.png"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
     }

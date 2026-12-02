@@ -3,6 +3,8 @@ package com.vitormrock.finagent.api;
 import com.vitormrock.finagent.domain.BudgetOverview;
 import com.vitormrock.finagent.domain.BudgetService;
 import com.vitormrock.finagent.domain.BudgetSimulatorService;
+import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.security.AuthenticatedUserProvider;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.YearMonth;
 
 /**
- * Controller REST enxuto para criação, atualização parcial e remoção de entradas financeiras.
+ * Controller REST enxuto para criação, atualização parcial e remoção de entradas da família autenticada.
  */
 @RestController
 @RequestMapping("/api/incomes")
@@ -26,9 +28,11 @@ import java.time.YearMonth;
 public class IncomeController {
 
     private final BudgetService budgetService;
+    private final AuthenticatedUserProvider userProvider;
 
-    public IncomeController(BudgetService budgetService) {
+    public IncomeController(BudgetService budgetService, AuthenticatedUserProvider userProvider) {
         this.budgetService = budgetService;
+        this.userProvider = userProvider;
     }
 
     @PatchMapping("/{id}")
@@ -36,7 +40,9 @@ public class IncomeController {
             @PathVariable String id,
             @Valid @RequestBody UpdateIncomeRequest request
     ) {
+        FamilyAccount account = userProvider.getAuthenticatedAccount();
         BudgetService.IncomeMutationResult result = budgetService.updateIncome(
+                account,
                 id,
                 request.amount(),
                 request.received(),
@@ -48,11 +54,13 @@ public class IncomeController {
 
     @PostMapping
     public ResponseEntity<IncomeMutationResponse> createIncome(@Valid @RequestBody CreateIncomeRequest request) {
+        FamilyAccount account = userProvider.getAuthenticatedAccount();
         YearMonth targetPeriod = request.yearMonth() != null
                 ? request.yearMonth()
                 : BudgetSimulatorService.DEFAULT_REFERENCE_PERIOD;
 
         BudgetService.IncomeMutationResult result = budgetService.createIncome(
+                account,
                 targetPeriod,
                 request.description(),
                 request.amount(),
@@ -66,7 +74,8 @@ public class IncomeController {
 
     @DeleteMapping("/{id}")
     public BudgetResponse deleteIncome(@PathVariable String id) {
-        BudgetOverview overview = budgetService.deleteIncome(id);
+        FamilyAccount account = userProvider.getAuthenticatedAccount();
+        BudgetOverview overview = budgetService.deleteIncome(account, id);
         return BudgetResponse.fromDomain(overview);
     }
 }

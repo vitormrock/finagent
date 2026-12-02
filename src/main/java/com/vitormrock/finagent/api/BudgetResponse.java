@@ -8,6 +8,7 @@ import com.vitormrock.finagent.domain.ExpenseEntry;
 import com.vitormrock.finagent.domain.ExpenseGroup;
 import com.vitormrock.finagent.domain.ExpenseScope;
 import com.vitormrock.finagent.domain.FoodVoucherAllocation;
+import com.vitormrock.finagent.domain.HistoryState;
 import com.vitormrock.finagent.domain.IncomeEntry;
 import com.vitormrock.finagent.domain.IncomeType;
 import com.vitormrock.finagent.domain.PersonOwner;
@@ -19,16 +20,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DTO de resposta do contrato GET /api/budget/{yearMonth}.
+ * DTO de resposta do contrato GET /api/budget/{yearMonth}, incluindo nomes da família
+ * e estado atual de Desfazer/Refazer (Lista Duplamente Encadeada).
  */
 public record BudgetResponse(
         String yearMonth,
+        String displayName,
+        String partnerName,
         List<IncomeItemDto> incomes,
         List<ExpenseItemDto> expenses,
         TotalsDto totals,
         FoodVoucherDto foodVoucher,
         SplitDto split,
-        ProjectionDto projection
+        ProjectionDto projection,
+        HistoryDto history
 ) {
 
     public record IncomeItemDto(
@@ -167,6 +172,22 @@ public record BudgetResponse(
         }
     }
 
+    public record HistoryDto(
+            boolean canUndo,
+            boolean canRedo,
+            String undoLabel,
+            String redoLabel
+    ) {
+        public static HistoryDto fromDomain(HistoryState state) {
+            return new HistoryDto(
+                    state.canUndo(),
+                    state.canRedo(),
+                    state.undoLabel(),
+                    state.redoLabel()
+            );
+        }
+    }
+
     public static BudgetResponse fromDomain(BudgetOverview overview) {
         BudgetCalculationReport report = overview.report();
         BudgetScenarioResult current = report.current();
@@ -182,12 +203,15 @@ public record BudgetResponse(
 
         return new BudgetResponse(
                 overview.budget().yearMonth().toString(),
+                overview.displayName(),
+                overview.partnerName(),
                 incomeItems,
                 expenseItems,
                 TotalsDto.fromDomain(current),
                 FoodVoucherDto.fromDomain(current.foodVoucher()),
                 SplitDto.fromDomain(current),
-                ProjectionDto.fromDomain(report.projection())
+                ProjectionDto.fromDomain(report.projection()),
+                HistoryDto.fromDomain(overview.history())
         );
     }
 }

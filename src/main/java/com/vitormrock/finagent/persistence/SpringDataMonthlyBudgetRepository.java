@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface SpringDataMonthlyBudgetRepository extends JpaRepository<MonthlyBudgetJpaEntity, String> {
 
-    Optional<MonthlyBudgetJpaEntity> findByYearMonth(String yearMonth);
+    Optional<MonthlyBudgetJpaEntity> findByUserIdAndYearMonth(String userId, String yearMonth);
 }

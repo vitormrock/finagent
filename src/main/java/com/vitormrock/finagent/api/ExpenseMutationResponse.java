@@ -5,7 +5,7 @@ import com.vitormrock.finagent.domain.BudgetScenarioResult;
 import com.vitormrock.finagent.domain.BudgetService;
 
 /**
- * DTO retornado após criar ou atualizar uma despesa, incluindo os totais e divisão 50/50 recalculados.
+ * DTO retornado após criar ou atualizar uma despesa, incluindo saldos recalculados e estado Undo/Redo.
  */
 public record ExpenseMutationResponse(
         String yearMonth,
@@ -13,7 +13,8 @@ public record ExpenseMutationResponse(
         BudgetResponse.TotalsDto totals,
         BudgetResponse.FoodVoucherDto foodVoucher,
         BudgetResponse.SplitDto split,
-        BudgetResponse.ProjectionDto projection
+        BudgetResponse.ProjectionDto projection,
+        BudgetResponse.HistoryDto history
 ) {
     public static ExpenseMutationResponse fromDomain(BudgetService.ExpenseMutationResult result) {
         BudgetCalculationReport report = result.overview().report();
@@ -24,7 +25,8 @@ public record ExpenseMutationResponse(
                 BudgetResponse.TotalsDto.fromDomain(current),
                 BudgetResponse.FoodVoucherDto.fromDomain(current.foodVoucher()),
                 BudgetResponse.SplitDto.fromDomain(current),
-                BudgetResponse.ProjectionDto.fromDomain(report.projection())
+                BudgetResponse.ProjectionDto.fromDomain(report.projection()),
+                BudgetResponse.HistoryDto.fromDomain(result.overview().history())
         );
     }
 }

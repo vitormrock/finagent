@@ -1,10 +1,11 @@
-const CACHE_NAME = 'finagent-shell-v0.5';
+const CACHE_NAME = 'casa-em-dia-shell-v0.6';
 const PUBLIC_ASSETS = [
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png'
+  '/icons/apple-touch-icon.png',
+  '/images/family-union.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,13 +27,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Endpoints autenticados, login/logout, healthcheck e API vão sempre direto à rede
   if (
     event.request.method !== 'GET' ||
     url.pathname.startsWith('/api/') ||
     url.pathname === '/' ||
     url.pathname === '/index.html' ||
     url.pathname === '/login' ||
+    url.pathname === '/register' ||
+    url.pathname === '/union-terms' ||
     url.pathname === '/logout' ||
     url.pathname === '/health'
   ) {

@@ -4,7 +4,7 @@ import java.time.YearMonth;
 import java.util.Optional;
 
 /**
- * Porta de persistência do domínio para consulta e mutação de orçamentos, entradas e despesas.
+ * Porta de persistência do domínio com isolamento estrito por usuário/família (userId).
  */
 public interface BudgetRepository {
 
@@ -14,21 +14,21 @@ public interface BudgetRepository {
     record PersistedIncome(YearMonth yearMonth, IncomeEntry income) {
     }
 
-    Optional<MonthlyBudget> findByYearMonth(YearMonth yearMonth);
+    Optional<MonthlyBudget> findByUserAndYearMonth(String userId, YearMonth yearMonth);
 
-    Optional<PersistedExpense> findExpenseById(String id);
+    Optional<PersistedExpense> findExpenseByIdAndUser(String id, String userId);
 
-    Optional<PersistedIncome> findIncomeById(String id);
+    Optional<PersistedIncome> findIncomeByIdAndUser(String id, String userId);
 
-    ExpenseEntry createExpense(YearMonth yearMonth, ExpenseEntry expense);
+    ExpenseEntry createExpense(String userId, YearMonth yearMonth, ExpenseEntry expense);
 
-    IncomeEntry createIncome(YearMonth yearMonth, IncomeEntry income);
+    IncomeEntry createIncome(String userId, YearMonth yearMonth, IncomeEntry income);
 
-    ExpenseEntry updateExpense(ExpenseEntry expense);
+    ExpenseEntry updateExpense(String userId, ExpenseEntry expense);
 
-    IncomeEntry updateIncome(IncomeEntry income);
+    IncomeEntry updateIncome(String userId, IncomeEntry income);
 
-    YearMonth deleteExpense(String id);
+    PersistedExpense deleteExpense(String userId, String id);
 
-    YearMonth deleteIncome(String id);
+    PersistedIncome deleteIncome(String userId, String id);
 }
