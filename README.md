@@ -1,4 +1,5 @@
-# FinAgent — Controle Financeiro Unificado + Consultor IA
+
+![alt text](image.png)# FinAgent — Controle Financeiro Unificado + Consultor IA
 
 Aplicação web responsiva (**PWA instalável**) construída em **Java 21 + Spring Boot 3.4 + Spring AI (Gemini) + PostgreSQL 16** para gestão financeira familiar unificada entre duas pessoas (**Usuário + Mãe**), com divisão automática **50/50** da sobra livre mensal, simuladores interativos e agente de IA com **Tool Calling (`@Tool`)** real sobre o banco de dados.
 
@@ -137,34 +138,21 @@ export GEMINI_API_KEY="sua_chave_do_google_ai_studio_aqui"
 ```
 
 Acesse no navegador ou celular (mesma rede Wi-Fi):
-- **Aplicação Web / PWA:** http://localhost:8080 (login padrão dev: `vitor` / `finagent123`, configurável via `APP_USERNAME` e `APP_PASSWORD`)
-- **Healthcheck Público:** http://localhost:8080/health
+- **Aplicação Web / PWA:** http://localhost:8080
 - **JSON do Orçamento 11/26:** http://localhost:8080/api/budget/2026-11
 
 > **Dica PWA no celular:** Abra o endereço no Safari (iOS -> *Compartilhar > Adicionar à Tela de Início*) ou Chrome (Android -> *Instalar aplicativo*) para usar em tela cheia como app nativo.
 
 ---
 
-## 6. Deploy Gratuito (Render + Neon PostgreSQL)
-
-O projeto possui `Dockerfile` multi-stage otimizado para o plano gratuito do Render (`eclipse-temurin:21-jre-alpine` com `-Xmx384m`):
-
-1. Crie um banco PostgreSQL gratuito no **Neon** e copie a string JDBC (`jdbc:postgresql://<host>/<db>?sslmode=require`).
-2. No **Render**, crie um **Web Service** apontando para o repositório (Runtime: **Docker**, Health Check Path: `/health`).
-3. Configure as variáveis de ambiente no Render:
-   - `SPRING_DATASOURCE_URL` = URL JDBC do Neon
-   - `SPRING_DATASOURCE_USERNAME` = Usuário do Neon
-   - `SPRING_DATASOURCE_PASSWORD` = Senha do Neon
-   - `APP_USERNAME` = Seu usuário de acesso ao painel
-   - `APP_PASSWORD` = Sua senha forte de acesso ao painel
-   - `GEMINI_API_KEY` = Sua chave do Google AI Studio
-
----
-
-## 7. Executando os Testes Automatizados
+## 6. Executando os Testes Automatizados
 
 Toda a suíte de testes unitários e de integração roda `100%` offline usando H2 em modo PostgreSQL + Flyway (`ddl-auto=validate`), sem depender de Docker ativo nem de chamadas externas à API do Gemini:
 
 ```bash
 ./mvnw test
 ```
+
+
+
+
