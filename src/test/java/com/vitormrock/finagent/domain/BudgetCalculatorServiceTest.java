@@ -132,4 +132,52 @@ class BudgetCalculatorServiceTest {
         assertEquals(new BigDecimal("40.01"), result.userShare());
         assertEquals(new BigDecimal("50.01"), result.motherShare());
     }
+
+    @Test
+    @DisplayName("Moradores dinâmicos (3 pessoas): deve calcular Caixa Único vs Só Contas da Casa exatamente em BigDecimal")
+    void shouldCalculateBothSplitModesForDynamicThreeMemberHousehold() {
+        List<FamilyMember> members = List.of(
+                new FamilyMember("m-vitor", "Vitor", 1, true),
+                new FamilyMember("m-leda", "Mãe Leda", 2, true),
+                new FamilyMember("m-lucas", "Lucas", 3, true)
+        );
+
+        MonthlyBudget budget = new MonthlyBudget(
+                YearMonth.of(2026, 12),
+                List.of(
+                        new IncomeEntry("i1", "Salário Vitor", Money.of("3600.00"), null, 1, IncomeType.CASH, PersonOwner.USER, "m-vitor", true, ""),
+                        new IncomeEntry("i2", "Salário Mãe Leda", Money.of("2400.00"), null, 5, IncomeType.CASH, PersonOwner.MOTHER, "m-leda", true, ""),
+                        new IncomeEntry("i3", "Salário Lucas", Money.of("1500.00"), null, 5, IncomeType.CASH, PersonOwner.USER, "m-lucas", true, "")
+                ),
+                List.of(
+                        new ExpenseEntry("e1", "Aluguel", Money.of("2100.00"), ExpenseCategory.MORADIA_ESSENCIAIS, ExpenseScope.UNIFIED, null, 10, true, false, true, false, ""),
+                        new ExpenseEntry("e2", "Luz", Money.of("300.00"), ExpenseCategory.MORADIA_ESSENCIAIS, ExpenseScope.UNIFIED, null, 5, true, false, true, false, ""),
+                        new ExpenseEntry("e3", "Faculdade Vitor", Money.of("500.00"), ExpenseCategory.MORADIA_ESSENCIAIS, ExpenseScope.UNIFIED, "m-vitor", 15, true, false, true, false, ""),
+                        new ExpenseEntry("e4", "Dentista Mãe Leda", Money.of("200.00"), ExpenseCategory.SAUDE_ROTINA, ExpenseScope.UNIFIED, "m-leda", 20, true, false, true, false, "")
+                )
+        );
+
+        // 1) Caixa Único: soma 7500 - 3100 = 4400 / 3 = 1466.67 para cada morador
+        BudgetScenarioResult caixaUnico = calculatorService
+                .calculate(budget, members, SplitMode.CAIXA_UNICO)
+                .current();
+        assertEquals(new BigDecimal("7500.00"), caixaUnico.totalIncome());
+        assertEquals(new BigDecimal("3100.00"), caixaUnico.totalExpenses());
+        assertEquals(new BigDecimal("4400.00"), caixaUnico.freeBalance());
+        assertEquals(3, caixaUnico.memberShares().size());
+        assertEquals(new BigDecimal("1466.67"), caixaUnico.memberShares().get(0).remainingBalance());
+        assertEquals(new BigDecimal("1466.67"), caixaUnico.memberShares().get(1).remainingBalance());
+        assertEquals(new BigDecimal("1466.67"), caixaUnico.memberShares().get(2).remainingBalance());
+
+        // 2) Só Contas da Casa: contas "Da Casa" = 2400 / 3 = 800 cada; contas individuais descontam só do dono
+        BudgetScenarioResult soCasa = calculatorService
+                .calculate(budget, members, SplitMode.SO_CONTAS_DA_CASA)
+                .current();
+        assertEquals(new BigDecimal("4400.00"), soCasa.freeBalance());
+        assertEquals(new BigDecimal("800.00"), soCasa.memberShares().get(0).houseExpenseShare());
+        assertEquals(new BigDecimal("500.00"), soCasa.memberShares().get(0).personalExpenses());
+        assertEquals(new BigDecimal("2300.00"), soCasa.memberShares().get(0).remainingBalance()); // 3600 - 800 - 500
+        assertEquals(new BigDecimal("1400.00"), soCasa.memberShares().get(1).remainingBalance()); // 2400 - 800 - 200
+        assertEquals(new BigDecimal("700.00"), soCasa.memberShares().get(2).remainingBalance());  // 1500 - 800 - 0
+    }
 }

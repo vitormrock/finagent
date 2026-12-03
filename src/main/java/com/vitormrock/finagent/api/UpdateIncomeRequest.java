@@ -2,6 +2,8 @@ package com.vitormrock.finagent.api;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -22,6 +24,13 @@ public record UpdateIncomeRequest(
         String description,
 
         @Size(max = 255, message = "A observação deve ter no máximo 255 caracteres")
-        String note
+        String note,
+
+        @Size(max = 64, message = "O identificador do morador é inválido")
+        String memberId,
+
+        @Min(value = 0, message = "O dia de recebimento deve ser entre 1 e 31 (ou 0 para limpar)")
+        @Max(value = 31, message = "O dia de recebimento deve ser entre 1 e 31")
+        Integer receiptDay
 ) {
 }

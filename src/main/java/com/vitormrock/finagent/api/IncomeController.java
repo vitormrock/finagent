@@ -47,7 +47,10 @@ public class IncomeController {
                 request.amount(),
                 request.received(),
                 request.description(),
-                request.note()
+                request.note(),
+                request.memberId(),
+                request.memberId() != null,
+                request.receiptDay()
         );
         return IncomeMutationResponse.fromDomain(result);
     }
@@ -66,6 +69,8 @@ public class IncomeController {
                 request.amount(),
                 request.type(),
                 request.owner(),
+                request.memberId(),
+                request.receiptDay(),
                 Boolean.TRUE.equals(request.received()),
                 request.note()
         );

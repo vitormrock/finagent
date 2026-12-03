@@ -46,6 +46,15 @@ public class ExpenseJpaEntity {
     @Column(name = "scope", length = 32, nullable = false)
     private ExpenseScope scope;
 
+    @Column(name = "member_id", length = 64)
+    private String memberId;
+
+    @Column(name = "due_day")
+    private Integer dueDay;
+
+    @Column(name = "recurring", nullable = false)
+    private boolean recurring;
+
     @Column(name = "paid", nullable = false)
     private boolean paid;
 
@@ -71,6 +80,9 @@ public class ExpenseJpaEntity {
             BigDecimal amount,
             ExpenseCategory category,
             ExpenseScope scope,
+            String memberId,
+            Integer dueDay,
+            boolean recurring,
             boolean paid,
             boolean active,
             boolean excludeInProjection,
@@ -83,6 +95,9 @@ public class ExpenseJpaEntity {
         this.amount = Money.scale(amount);
         this.category = category;
         this.scope = scope;
+        this.memberId = memberId;
+        this.dueDay = dueDay;
+        this.recurring = recurring;
         this.paid = paid;
         this.active = active;
         this.excludeInProjection = excludeInProjection;
@@ -97,6 +112,9 @@ public class ExpenseJpaEntity {
                 amount,
                 category,
                 scope,
+                memberId,
+                dueDay,
+                recurring,
                 paid,
                 active,
                 excludeInProjection,
@@ -109,6 +127,9 @@ public class ExpenseJpaEntity {
         this.amount = Money.scale(updated.amount());
         this.category = updated.category();
         this.scope = updated.scope();
+        this.memberId = updated.memberId();
+        this.dueDay = updated.dueDay();
+        this.recurring = updated.recurring();
         this.paid = updated.paid();
         this.active = updated.active();
         this.excludeInProjection = updated.excludeInProjection();

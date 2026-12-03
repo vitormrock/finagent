@@ -1,7 +1,9 @@
 package com.vitormrock.finagent.ai;
 
+import com.vitormrock.finagent.api.BatchRegistrationResponse;
 import com.vitormrock.finagent.api.BudgetResponse;
 import com.vitormrock.finagent.api.ExpenseMutationResponse;
+import com.vitormrock.finagent.api.MonthComparisonResponse;
 import com.vitormrock.finagent.api.PurchaseSimulationResponse;
 import com.vitormrock.finagent.api.SalarySimulationResponse;
 import com.vitormrock.finagent.domain.BudgetOverview;
@@ -11,7 +13,9 @@ import com.vitormrock.finagent.domain.ExpenseCategory;
 import com.vitormrock.finagent.domain.ExpenseEntry;
 import com.vitormrock.finagent.domain.ExpenseScope;
 import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.domain.IncomeType;
 import com.vitormrock.finagent.domain.Money;
+import com.vitormrock.finagent.domain.MonthComparisonReport;
 import com.vitormrock.finagent.domain.PurchaseSimulationResult;
 import com.vitormrock.finagent.domain.ResourceNotFoundException;
 import com.vitormrock.finagent.domain.SalarySimulationResult;
@@ -19,6 +23,7 @@ import com.vitormrock.finagent.security.AuthenticatedUserProvider;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
@@ -29,10 +34,44 @@ import java.util.Objects;
 
 /**
  * Ferramentas financeiras (@Tool) expostas ao Gemini via Spring AI, isoladas estritamente
- * para os dados da família autenticada.
+ * para os dados da família autenticada e cientes da lista dinâmica de moradores e do modo de divisão.
  */
 @Component
 public class FinancialTools {
+
+    public record BatchIncomeItem(
+            @ToolParam(description = "Descrição da entrada, ex: Meu Salário, Salário da Mãe, Vale Alimentação")
+            String description,
+            @ToolParam(description = "Valor em Reais, ex: 2100.00")
+            BigDecimal amount,
+            @ToolParam(description = "Nome do morador dono (ex: Vitor, Mãe, Meu) ou 'Da Casa' para compartilhada", required = false)
+            String memberOrHouse,
+            @ToolParam(description = "Tipo: CASH (dinheiro/salário) ou FOOD_VOUCHER (Vale Alimentação)", required = false)
+            IncomeType type,
+            @ToolParam(description = "Dia do mês em que cai (1 a 31), opcional", required = false)
+            Integer receiptDay,
+            @ToolParam(description = "Se já caiu na conta (true/false), opcional", required = false)
+            Boolean received
+    ) {
+    }
+
+    public record BatchExpenseItem(
+            @ToolParam(description = "Nome da conta, ex: Aluguel, Luz, Dentista da Mãe")
+            String description,
+            @ToolParam(description = "Valor em Reais, ex: 300.00")
+            BigDecimal amount,
+            @ToolParam(description = "Nome do morador dono da conta (ex: Mãe, Vitor) ou 'Da Casa' para conta compartilhada", required = false)
+            String memberOrHouse,
+            @ToolParam(description = "Dia de vencimento no mês (1 a 31), opcional, ex: 10", required = false)
+            Integer dueDay,
+            @ToolParam(description = "Categoria: MORADIA_ESSENCIAIS, ALIMENTACAO, SAUDE_ROTINA ou COMPRAS_PARCELAMENTOS", required = false)
+            ExpenseCategory category,
+            @ToolParam(description = "true se for conta fixa mensal, false se for gasto pontual/parcela", required = false)
+            Boolean recurring,
+            @ToolParam(description = "true se já estiver paga, false se pendente", required = false)
+            Boolean paid
+    ) {
+    }
 
     private final BudgetService budgetService;
     private final BudgetSimulatorService simulatorService;
@@ -51,7 +90,7 @@ public class FinancialTools {
         this.authenticatedUserProvider = Objects.requireNonNull(authenticatedUserProvider);
     }
 
-    @Tool(description = "Consulta o resumo completo das contas da casa no mês (entradas, contas, dinheiro livre, Vale Alimentação, divisão 50/50 e cenário sem as parcelas que vão acabar).")
+    @Tool(description = "Consulta o resumo completo das contas da casa no mês (moradores cadastrados, modo de divisão ativo Caixa Único ou Só Contas da Casa, entradas, contas ordenadas por vencimento e resumo individual de cada morador).")
     public BudgetResponse getBudgetSummary(
             @ToolParam(description = "Período no formato YYYY-MM. Se omitido, usa 2026-11.", required = false)
             String yearMonth
@@ -63,7 +102,62 @@ public class FinancialTools {
         return BudgetResponse.fromDomain(overview);
     }
 
+    @Tool(description = "Compara todos os meses já cadastrados pela família (entradas, contas pagas, contas pendentes e evolução da sobra real mês a mês).")
+    public MonthComparisonResponse compareMonths() {
+        FamilyAccount account = resolveCurrentAccount();
+        executionTracker.recordReadTool("compareMonths");
+        MonthComparisonReport report = budgetService.compareMonths(account);
+        return MonthComparisonResponse.fromDomain(report);
+    }
+
+    @Tool(description = "Registra em lote várias entradas (salários/extras/VA) e contas do mês de uma só vez a partir de texto livre do usuário, reconhecendo o morador dono (ou 'Da Casa') e o dia de vencimento.")
+    @Transactional
+    public BatchRegistrationResponse registerBatchItems(
+            @ToolParam(description = "Lista de entradas financeiras identificadas na mensagem (salários, extras, VA)", required = false)
+            List<BatchIncomeItem> incomes,
+            @ToolParam(description = "Lista de contas/despesas identificadas na mensagem (aluguel, luz, mercado, etc.)", required = false)
+            List<BatchExpenseItem> expenses,
+            @ToolParam(description = "Período YYYY-MM onde salvar os itens. Se omitido, usa o mês da conversa.", required = false)
+            String yearMonth
+    ) {
+        FamilyAccount account = resolveCurrentAccount();
+        YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
+
+        List<BudgetService.BatchIncomeDraft> incomeDrafts = incomes == null ? List.of() : incomes.stream()
+                .map(i -> new BudgetService.BatchIncomeDraft(
+                        i.description(),
+                        i.amount(),
+                        i.memberOrHouse(),
+                        i.type(),
+                        i.receiptDay(),
+                        i.received()
+                ))
+                .toList();
+
+        List<BudgetService.BatchExpenseDraft> expenseDrafts = expenses == null ? List.of() : expenses.stream()
+                .map(e -> new BudgetService.BatchExpenseDraft(
+                        e.description(),
+                        e.amount(),
+                        e.memberOrHouse(),
+                        e.dueDay(),
+                        e.category(),
+                        e.recurring(),
+                        e.paid()
+                ))
+                .toList();
+
+        BudgetService.BatchRegistrationResult result = budgetService.registerBatchItems(
+                account,
+                targetPeriod,
+                incomeDrafts,
+                expenseDrafts
+        );
+        executionTracker.recordBatchCreation("registerBatchItems", "casa", result.createdItemsSummary());
+        return BatchRegistrationResponse.fromDomain(result);
+    }
+
     @Tool(description = "Atualiza o valor em Reais (com centavos), se já foi paga (paid) ou o nome de uma conta existente da família autenticada.")
+    @Transactional
     public ExpenseMutationResponse updateExpense(
             @ToolParam(description = "ID da conta (ex: exp-3) ou nome da conta (ex: Luz, Aluguel, Internet)")
             String expenseIdOrName,
@@ -93,7 +187,23 @@ public class FinancialTools {
         return ExpenseMutationResponse.fromDomain(result);
     }
 
-    @Tool(description = "Adiciona uma nova conta/despesa na casa da família autenticada, escolhendo se divide meio a meio (UNIFIED) ou sai só de uma pessoa (USER_SHARE ou MOTHER_SHARE).")
+    /**
+     * Sobrecarga de compatibilidade direta em Java.
+     */
+    @Transactional
+    public ExpenseMutationResponse createExpense(
+            String description,
+            BigDecimal amount,
+            ExpenseCategory category,
+            ExpenseScope scope,
+            String note,
+            String yearMonth
+    ) {
+        return createExpense(description, amount, category, scope, null, null, note, yearMonth);
+    }
+
+    @Tool(description = "Adiciona uma nova conta/despesa na casa da família autenticada, associando a um morador específico pelo nome ou à opção 'Da Casa', com dia de vencimento opcional.")
+    @Transactional
     public ExpenseMutationResponse createExpense(
             @ToolParam(description = "Nome da conta ou gasto, ex: Shampoo para Vanessa")
             String description,
@@ -101,8 +211,12 @@ public class FinancialTools {
             BigDecimal amount,
             @ToolParam(description = "Categoria: ALIMENTACAO, MORADIA_ESSENCIAIS, SAUDE_ROTINA ou COMPRAS_PARCELAMENTOS", required = false)
             ExpenseCategory category,
-            @ToolParam(description = "Quem paga: UNIFIED (conta da casa dividida 50/50), USER_SHARE (só da sua parte) ou MOTHER_SHARE", required = false)
+            @ToolParam(description = "Escopo opcional: UNIFIED (padrão), USER_SHARE ou MOTHER_SHARE", required = false)
             ExpenseScope scope,
+            @ToolParam(description = "Nome do morador dono da conta (ex: Vitor, Mãe Leda) ou 'Da Casa' para conta compartilhada", required = false)
+            String memberOrHouse,
+            @ToolParam(description = "Dia de vencimento opcional (1 a 31)", required = false)
+            Integer dueDay,
             @ToolParam(description = "Observação opcional", required = false)
             String note,
             @ToolParam(description = "Período YYYY-MM. Padrão: 2026-11.", required = false)
@@ -111,7 +225,12 @@ public class FinancialTools {
         FamilyAccount account = resolveCurrentAccount();
         YearMonth targetPeriod = parsePeriodOrDefault(yearMonth);
         ExpenseCategory effectiveCategory = category != null ? category : ExpenseCategory.COMPRAS_PARCELAMENTOS;
-        ExpenseScope effectiveScope = scope != null ? scope : ExpenseScope.USER_SHARE;
+        String resolvedMemberId = memberOrHouse != null
+                ? budgetService.resolveMemberIdFromHint(account, memberOrHouse, false, false)
+                : null;
+        ExpenseScope effectiveScope = scope != null
+                ? scope
+                : (memberOrHouse != null ? ExpenseScope.UNIFIED : ExpenseScope.USER_SHARE);
 
         BudgetService.ExpenseMutationResult result = budgetService.createExpense(
                 account,
@@ -120,6 +239,9 @@ public class FinancialTools {
                 Money.scale(amount),
                 effectiveCategory,
                 effectiveScope,
+                resolvedMemberId,
+                dueDay,
+                null,
                 false,
                 false,
                 note != null ? note : "Adicionado pela conversa com a IA"
@@ -134,7 +256,7 @@ public class FinancialTools {
             String description,
             @ToolParam(description = "Valor em Reais, ex: 65.00")
             BigDecimal amount,
-            @ToolParam(description = "De onde sai: USER_SHARE (padrão, só da sua parte), UNIFIED (dividido pelos dois) ou MOTHER_SHARE", required = false)
+            @ToolParam(description = "De onde sai: USER_SHARE (padrão, só da sua parte), UNIFIED (da casa) ou MOTHER_SHARE", required = false)
             ExpenseScope scope,
             @ToolParam(description = "Período YYYY-MM. Padrão: 2026-11.", required = false)
             String yearMonth

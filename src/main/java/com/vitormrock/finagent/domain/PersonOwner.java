@@ -6,5 +6,6 @@ package com.vitormrock.finagent.domain;
 public enum PersonOwner {
     USER,
     MOTHER,
-    BENEFIT
+    BENEFIT,
+    HOUSE
 }

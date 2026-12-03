@@ -1,6 +1,7 @@
 package com.vitormrock.finagent.domain;
 
 import java.time.YearMonth;
+import java.util.List;
 
 /**
  * Ações reversíveis registradas na Lista Duplamente Encadeada da sessão do usuário.
@@ -82,6 +83,45 @@ public sealed interface BudgetHistoryAction {
         @Override
         public String redoLabel() {
             return "Remover novamente " + deleted.description();
+        }
+    }
+
+    record FixedExpensesCopied(YearMonth yearMonth, List<ExpenseEntry> copiedExpenses) implements BudgetHistoryAction {
+        public FixedExpensesCopied {
+            copiedExpenses = copiedExpenses != null ? List.copyOf(copiedExpenses) : List.of();
+        }
+
+        @Override
+        public String undoLabel() {
+            return "Desfazer cópia de " + copiedExpenses.size() + " conta(s) fixa(s)";
+        }
+
+        @Override
+        public String redoLabel() {
+            return "Refazer cópia de " + copiedExpenses.size() + " conta(s) fixa(s)";
+        }
+    }
+
+    record BatchItemsRegistered(
+            YearMonth yearMonth,
+            List<IncomeEntry> createdIncomes,
+            List<ExpenseEntry> createdExpenses
+    ) implements BudgetHistoryAction {
+        public BatchItemsRegistered {
+            createdIncomes = createdIncomes != null ? List.copyOf(createdIncomes) : List.of();
+            createdExpenses = createdExpenses != null ? List.copyOf(createdExpenses) : List.of();
+        }
+
+        @Override
+        public String undoLabel() {
+            int total = createdIncomes.size() + createdExpenses.size();
+            return "Desfazer lançamento em lote (" + total + " item(ns))";
+        }
+
+        @Override
+        public String redoLabel() {
+            int total = createdIncomes.size() + createdExpenses.size();
+            return "Refazer lançamento em lote (" + total + " item(ns))";
         }
     }
 }

@@ -2,6 +2,7 @@ package com.vitormrock.finagent.api;
 
 import com.vitormrock.finagent.domain.FamilyAccount;
 import com.vitormrock.finagent.domain.FamilyAccountService;
+import com.vitormrock.finagent.domain.SplitMode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -23,11 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Páginas de entrada, cadastro multi-família (/register) e aceite obrigatório do
- * Termo de União no primeiro acesso (/union-terms) na identidade "Casa em Dia".
+ * Páginas de entrada, cadastro multi-família com lista dinâmica de moradores (/register) e
+ * aceite obrigatório do Termo de União no primeiro acesso (/union-terms) na identidade "Casa em Dia".
  */
 @RestController
 public class LoginController {
@@ -47,7 +49,7 @@ public class LoginController {
             }
             .card {
               width: 100%;
-              max-width: 460px;
+              max-width: 490px;
               background: #1F1A17;
               border: 1px solid #352D28;
               border-radius: 1.35rem;
@@ -123,22 +125,59 @@ public class LoginController {
               margin-bottom: 0.35rem;
             }
             .field { margin-bottom: 0.95rem; }
-            .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-            @media (max-width: 440px) { .grid-2 { grid-template-columns: 1fr; } }
-            input[type="text"], input[type="password"] {
+            input[type="text"], input[type="password"], select {
               width: 100%;
               background: #14110F;
               border: 1px solid #3A312B;
               border-radius: 0.8rem;
-              padding: 0.8rem 0.95rem;
+              padding: 0.78rem 0.95rem;
               color: #F7F3EF;
-              font-size: 0.96rem;
+              font-size: 0.95rem;
               outline: none;
               transition: border-color 0.15s;
             }
-            input[type="text"]:focus, input[type="password"]:focus {
+            input[type="text"]:focus, input[type="password"]:focus, select:focus {
               border-color: #C96442;
             }
+            .members-box {
+              background: #14110F;
+              border: 1px solid #3A312B;
+              border-radius: 0.95rem;
+              padding: 0.9rem;
+              margin-bottom: 1rem;
+            }
+            .member-row {
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              margin-bottom: 0.55rem;
+            }
+            .member-row input {
+              background: #1F1A17;
+            }
+            .btn-remove-member {
+              padding: 0.65rem 0.8rem;
+              border-radius: 0.7rem;
+              border: 1px solid #3A312B;
+              background: #27211D;
+              color: #FBD3C4;
+              font-weight: 700;
+              cursor: pointer;
+              flex-shrink: 0;
+            }
+            .btn-add-member {
+              width: 100%;
+              padding: 0.6rem 0.8rem;
+              border-radius: 0.7rem;
+              border: 1px dashed #D9A04E;
+              background: rgba(217, 160, 78, 0.08);
+              color: #D9A04E;
+              font-size: 0.88rem;
+              font-weight: 700;
+              cursor: pointer;
+              margin-top: 0.25rem;
+            }
+            .btn-add-member:hover { background: rgba(217, 160, 78, 0.15); }
             .terms-check {
               display: flex;
               align-items: flex-start;
@@ -282,7 +321,7 @@ public class LoginController {
                       <div class="badge">⌂</div>
                       <div>
                         <h1>Começar nossa Casa em Dia</h1>
-                        <div class="sub">Sua conta começa zerada, pronta para a realidade de vocês</div>
+                        <div class="sub">Sua conta começa zerada, pronta para todos que moram com você</div>
                       </div>
                     </div>
 
@@ -297,16 +336,28 @@ public class LoginController {
                     %s
 
                     <form method="post" action="/register">
-                      <div class="grid-2">
-                        <div class="field">
-                          <label class="field-label" for="displayName">Seu nome</label>
-                          <input id="displayName" name="displayName" type="text" placeholder="Ex: Vitor" required />
+                      <div class="members-box">
+                        <label class="field-label">Quem mora e participa das contas da casa?</label>
+                        <div id="members-list">
+                          <div class="member-row">
+                            <input name="memberNames" type="text" placeholder="Morador 1 (Ex: Vitor)" required />
+                          </div>
+                          <div class="member-row">
+                            <input name="memberNames" type="text" placeholder="Morador 2 (Ex: Mãe Leda)" />
+                            <button type="button" class="btn-remove-member" onclick="removeMemberRow(this)" title="Remover morador">✕</button>
+                          </div>
                         </div>
-                        <div class="field">
-                          <label class="field-label" for="partnerName">Quem divide com você</label>
-                          <input id="partnerName" name="partnerName" type="text" value="Mãe" placeholder="Ex: Mãe, Amor..." required />
-                        </div>
+                        <button type="button" id="btn-add-member" class="btn-add-member">+ Adicionar mais um morador</button>
                       </div>
+
+                      <div class="field">
+                        <label class="field-label" for="splitMode">Como vocês preferem dividir as contas?</label>
+                        <select id="splitMode" name="splitMode">
+                          <option value="CAIXA_UNICO">Caixa Único — Soma tudo que entra, paga tudo e divide o que sobra</option>
+                          <option value="SO_CONTAS_DA_CASA">Só Contas da Casa — Cada um mantém sua renda e racha só o que é Da Casa</option>
+                        </select>
+                      </div>
+
                       <div class="field">
                         <label class="field-label" for="username">Escolha um usuário de acesso</label>
                         <input id="username" name="username" type="text" minlength="3" autocomplete="username" placeholder="Ex: familia_silva" required />
@@ -331,9 +382,28 @@ public class LoginController {
                   <script>
                     const cb = document.getElementById('acceptedUnionTerms');
                     const btn = document.getElementById('btn-submit-register');
+                    const membersList = document.getElementById('members-list');
+                    const addMemberBtn = document.getElementById('btn-add-member');
+
                     function syncBtn() { btn.disabled = !cb.checked; }
                     cb.addEventListener('change', syncBtn);
                     syncBtn();
+
+                    function removeMemberRow(button) {
+                      const rows = membersList.querySelectorAll('.member-row');
+                      if (rows.length <= 1) return;
+                      button.closest('.member-row').remove();
+                    }
+
+                    addMemberBtn.addEventListener('click', () => {
+                      const idx = membersList.querySelectorAll('.member-row').length + 1;
+                      const row = document.createElement('div');
+                      row.className = 'member-row';
+                      row.innerHTML = '<input name="memberNames" type="text" placeholder="Morador ' + idx + ' (Ex: Tia, Irmão...)" />'
+                        + '<button type="button" class="btn-remove-member" onclick="removeMemberRow(this)" title="Remover morador">✕</button>';
+                      membersList.appendChild(row);
+                      row.querySelector('input').focus();
+                    });
                   </script>
                 </body>
                 </html>
@@ -344,8 +414,10 @@ public class LoginController {
     public ResponseEntity<Void> processRegistration(
             @RequestParam(name = "username", defaultValue = "") String username,
             @RequestParam(name = "password", defaultValue = "") String password,
-            @RequestParam(name = "displayName", defaultValue = "Você") String displayName,
-            @RequestParam(name = "partnerName", defaultValue = "Mãe") String partnerName,
+            @RequestParam(name = "memberNames", required = false) List<String> memberNames,
+            @RequestParam(name = "displayName", required = false) String displayName,
+            @RequestParam(name = "partnerName", required = false) String partnerName,
+            @RequestParam(name = "splitMode", defaultValue = "CAIXA_UNICO") SplitMode splitMode,
             @RequestParam(name = "acceptedUnionTerms", defaultValue = "false") boolean acceptedUnionTerms,
             HttpServletRequest request,
             HttpServletResponse response
@@ -354,12 +426,33 @@ public class LoginController {
             return redirectTo("/register?error=" + encodeParam("A senha deve ter pelo menos 4 caracteres."));
         }
 
+        List<String> resolvedNames = new ArrayList<>();
+        if (memberNames != null) {
+            for (String name : memberNames) {
+                if (name != null && !name.isBlank()) {
+                    resolvedNames.add(name.trim());
+                }
+            }
+        }
+        if (resolvedNames.isEmpty()) {
+            if (displayName != null && !displayName.isBlank()) {
+                resolvedNames.add(displayName.trim());
+            }
+            if (partnerName != null && !partnerName.isBlank()) {
+                resolvedNames.add(partnerName.trim());
+            }
+            if (resolvedNames.isEmpty()) {
+                resolvedNames.add("Você");
+                resolvedNames.add("Mãe");
+            }
+        }
+
         try {
             FamilyAccount created = accountService.registerNewFamily(
                     username,
                     passwordEncoder.encode(password),
-                    displayName,
-                    partnerName,
+                    resolvedNames,
+                    splitMode,
                     acceptedUnionTerms
             );
 

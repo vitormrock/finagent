@@ -4,6 +4,8 @@ import com.vitormrock.finagent.domain.ExpenseCategory;
 import com.vitormrock.finagent.domain.ExpenseScope;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,7 +14,8 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 
 /**
- * DTO de entrada para criação de nova despesa (POST /api/expenses).
+ * DTO de entrada para criação de nova despesa (POST /api/expenses), permitindo associar
+ * a um morador específico (memberId) ou à opção "Da Casa" ("HOUSE" / null), com vencimento opcional.
  */
 public record CreateExpenseRequest(
         YearMonth yearMonth,
@@ -26,11 +29,18 @@ public record CreateExpenseRequest(
         @Digits(integer = 10, fraction = 2, message = "O valor deve ter no máximo 10 dígitos inteiros e 2 casas decimais")
         BigDecimal amount,
 
-        @NotNull(message = "A categoria da despesa é obrigatória")
         ExpenseCategory category,
 
-        @NotNull(message = "O escopo de abatimento (UNIFIED, USER_SHARE ou MOTHER_SHARE) é obrigatório")
         ExpenseScope scope,
+
+        @Size(max = 64, message = "O identificador do morador é inválido")
+        String memberId,
+
+        @Min(value = 1, message = "O dia de vencimento deve ser entre 1 e 31")
+        @Max(value = 31, message = "O dia de vencimento deve ser entre 1 e 31")
+        Integer dueDay,
+
+        Boolean recurring,
 
         Boolean paid,
 

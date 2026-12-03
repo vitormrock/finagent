@@ -1,6 +1,7 @@
 package com.vitormrock.finagent.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -16,4 +17,8 @@ public interface SpringDataIncomeRepository extends JpaRepository<IncomeJpaEntit
 
     @Query("SELECT COALESCE(MAX(i.sortOrder), 0) FROM IncomeJpaEntity i WHERE i.budget.id = :budgetId")
     int findMaxSortOrderByBudgetId(@Param("budgetId") String budgetId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE IncomeJpaEntity i SET i.memberId = null WHERE i.memberId = :memberId AND i.budget.id IN (SELECT b.id FROM MonthlyBudgetJpaEntity b WHERE b.user.id = :userId)")
+    int clearMemberReferenceForUser(@Param("memberId") String memberId, @Param("userId") String userId);
 }

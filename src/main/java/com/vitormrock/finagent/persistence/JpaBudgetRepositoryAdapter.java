@@ -39,21 +39,15 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
     @Override
     public Optional<MonthlyBudget> findByUserAndYearMonth(String userId, YearMonth yearMonth) {
         return budgetJpaRepository.findByUserIdAndYearMonth(userId, yearMonth.toString())
-                .map(budgetEntity -> {
-                    List<IncomeEntry> incomes = incomeJpaRepository
-                            .findByBudgetIdOrderBySortOrderAscIdAsc(budgetEntity.getId())
-                            .stream()
-                            .map(IncomeJpaEntity::toDomain)
-                            .toList();
+                .map(this::toDomainMonthlyBudget);
+    }
 
-                    List<ExpenseEntry> expenses = expenseJpaRepository
-                            .findByBudgetIdOrderBySortOrderAscIdAsc(budgetEntity.getId())
-                            .stream()
-                            .map(ExpenseJpaEntity::toDomain)
-                            .toList();
-
-                    return new MonthlyBudget(yearMonth, incomes, expenses);
-                });
+    @Override
+    public List<MonthlyBudget> findAllByUser(String userId) {
+        return budgetJpaRepository.findByUserIdOrderByYearMonthAsc(userId)
+                .stream()
+                .map(this::toDomainMonthlyBudget)
+                .toList();
     }
 
     @Override
@@ -86,6 +80,9 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
                 expense.amount(),
                 expense.category(),
                 expense.scope(),
+                expense.memberId(),
+                expense.dueDay(),
+                expense.recurring(),
                 expense.paid(),
                 expense.active(),
                 expense.excludeInProjection(),
@@ -110,6 +107,7 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
                 income.receiptDay(),
                 income.type(),
                 income.owner(),
+                income.memberId(),
                 income.received(),
                 income.note(),
                 nextSortOrder
@@ -160,6 +158,22 @@ public class JpaBudgetRepositoryAdapter implements BudgetRepository {
         incomeJpaRepository.delete(entity);
         incomeJpaRepository.flush();
         return snapshot;
+    }
+
+    private MonthlyBudget toDomainMonthlyBudget(MonthlyBudgetJpaEntity budgetEntity) {
+        List<IncomeEntry> incomes = incomeJpaRepository
+                .findByBudgetIdOrderBySortOrderAscIdAsc(budgetEntity.getId())
+                .stream()
+                .map(IncomeJpaEntity::toDomain)
+                .toList();
+
+        List<ExpenseEntry> expenses = expenseJpaRepository
+                .findByBudgetIdOrderedByDueDay(budgetEntity.getId())
+                .stream()
+                .map(ExpenseJpaEntity::toDomain)
+                .toList();
+
+        return new MonthlyBudget(YearMonth.parse(budgetEntity.getYearMonth()), incomes, expenses);
     }
 
     private MonthlyBudgetJpaEntity getOrCreateBudgetEntity(String userId, YearMonth yearMonth) {

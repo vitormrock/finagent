@@ -1,5 +1,6 @@
 package com.vitormrock.finagent.domain;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,6 +9,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Serviço de domínio responsável pelas simulações financeiras isoladas por família/usuário:
@@ -21,10 +23,21 @@ public class BudgetSimulatorService {
 
     private final BudgetRepository budgetRepository;
     private final BudgetCalculatorService calculatorService;
+    private final FamilyAccountRepository accountRepository;
 
     public BudgetSimulatorService(BudgetRepository budgetRepository, BudgetCalculatorService calculatorService) {
+        this(budgetRepository, calculatorService, null);
+    }
+
+    @Autowired
+    public BudgetSimulatorService(
+            BudgetRepository budgetRepository,
+            BudgetCalculatorService calculatorService,
+            FamilyAccountRepository accountRepository
+    ) {
         this.budgetRepository = Objects.requireNonNull(budgetRepository);
         this.calculatorService = Objects.requireNonNull(calculatorService);
+        this.accountRepository = accountRepository;
     }
 
     @Transactional(readOnly = true)
@@ -43,10 +56,25 @@ public class BudgetSimulatorService {
                 : description.trim();
         BigDecimal scaledAmount = Money.scale(amount);
 
+        Optional<FamilyAccount> maybeAccount = accountRepository != null
+                ? accountRepository.findById(userId)
+                : Optional.empty();
+        List<FamilyMember> members = maybeAccount.map(FamilyAccount::members).orElse(null);
+        SplitMode splitMode = maybeAccount.map(FamilyAccount::splitMode).orElse(SplitMode.CAIXA_UNICO);
+
         MonthlyBudget budget = budgetRepository.findByUserAndYearMonth(userId, effectivePeriod)
                 .orElseGet(() -> new MonthlyBudget(effectivePeriod, List.of(), List.of()));
 
-        BudgetScenarioResult before = calculatorService.calculate(budget).current();
+        BudgetScenarioResult before = calculatorService.calculate(budget, members, splitMode).current();
+
+        String simulatedMemberId = null;
+        if (members != null && !members.isEmpty()) {
+            if (effectiveScope == ExpenseScope.USER_SHARE) {
+                simulatedMemberId = members.getFirst().id();
+            } else if (effectiveScope == ExpenseScope.MOTHER_SHARE && members.size() >= 2) {
+                simulatedMemberId = members.get(1).id();
+            }
+        }
 
         List<ExpenseEntry> simulatedExpenses = new ArrayList<>(budget.expenses());
         simulatedExpenses.add(new ExpenseEntry(
@@ -55,6 +83,9 @@ public class BudgetSimulatorService {
                 scaledAmount,
                 ExpenseCategory.COMPRAS_PARCELAMENTOS,
                 effectiveScope,
+                simulatedMemberId,
+                null,
+                false,
                 false,
                 true,
                 false,
@@ -62,7 +93,9 @@ public class BudgetSimulatorService {
         ));
 
         BudgetScenarioResult after = calculatorService.calculate(
-                new MonthlyBudget(effectivePeriod, budget.incomes(), simulatedExpenses)
+                new MonthlyBudget(effectivePeriod, budget.incomes(), simulatedExpenses),
+                members,
+                splitMode
         ).current();
 
         BigDecimal balanceBefore = switch (effectiveScope) {
@@ -125,10 +158,18 @@ public class BudgetSimulatorService {
         YearMonth effectivePeriod = yearMonth != null ? yearMonth : DEFAULT_REFERENCE_PERIOD;
         BigDecimal scaledNewUserSalary = Money.scale(newUserSalary);
 
+        Optional<FamilyAccount> maybeAccount = accountRepository != null
+                ? accountRepository.findById(userId)
+                : Optional.empty();
+        List<FamilyMember> members = maybeAccount.map(FamilyAccount::members).orElse(null);
+        SplitMode splitMode = maybeAccount.map(FamilyAccount::splitMode).orElse(SplitMode.CAIXA_UNICO);
+        String firstMemberId = (members != null && !members.isEmpty()) ? members.getFirst().id() : null;
+        String secondMemberId = (members != null && members.size() >= 2) ? members.get(1).id() : null;
+
         MonthlyBudget budget = budgetRepository.findByUserAndYearMonth(userId, effectivePeriod)
                 .orElseGet(() -> new MonthlyBudget(effectivePeriod, List.of(), List.of()));
 
-        BudgetScenarioResult current = calculatorService.calculate(budget).current();
+        BudgetScenarioResult current = calculatorService.calculate(budget, members, splitMode).current();
 
         BigDecimal currentUserCash = Money.ZERO;
         BigDecimal currentMotherCash = Money.ZERO;
@@ -136,9 +177,14 @@ public class BudgetSimulatorService {
 
         for (IncomeEntry income : budget.incomes()) {
             if (income.type() == IncomeType.CASH) {
-                if (income.owner() == PersonOwner.USER) {
+                boolean isFirstMember = (firstMemberId != null && firstMemberId.equals(income.memberId()))
+                        || (income.memberId() == null && income.owner() == PersonOwner.USER);
+                boolean isSecondMember = (secondMemberId != null && secondMemberId.equals(income.memberId()))
+                        || (income.memberId() == null && income.owner() == PersonOwner.MOTHER);
+
+                if (isFirstMember) {
                     currentUserCash = currentUserCash.add(income.amount());
-                } else if (income.owner() == PersonOwner.MOTHER) {
+                } else if (isSecondMember) {
                     currentMotherCash = currentMotherCash.add(income.amount());
                 }
                 if (removeBankDiscount && income.originalAmount() != null
@@ -165,6 +211,7 @@ public class BudgetSimulatorService {
                 1,
                 IncomeType.CASH,
                 PersonOwner.USER,
+                firstMemberId,
                 false,
                 ""
         ));
@@ -176,6 +223,7 @@ public class BudgetSimulatorService {
                 1,
                 IncomeType.CASH,
                 PersonOwner.MOTHER,
+                secondMemberId,
                 false,
                 ""
         ));
@@ -188,6 +236,7 @@ public class BudgetSimulatorService {
                     null,
                     IncomeType.FOOD_VOUCHER,
                     PersonOwner.BENEFIT,
+                    null,
                     true,
                     ""
             ));
@@ -199,7 +248,9 @@ public class BudgetSimulatorService {
                 .toList();
 
         BudgetScenarioResult simulated = calculatorService.calculate(
-                new MonthlyBudget(effectivePeriod, simulatedIncomes, simulatedExpenses)
+                new MonthlyBudget(effectivePeriod, simulatedIncomes, simulatedExpenses),
+                members,
+                splitMode
         ).current();
 
         BigDecimal totalExtraGain = simulated.freeBalance().subtract(current.freeBalance());

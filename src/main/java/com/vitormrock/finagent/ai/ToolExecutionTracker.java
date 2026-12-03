@@ -8,19 +8,26 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Rastreador por requisição (ThreadLocal) para vincular a conta familiar autenticada
- * e registrar se o Consultor IA executou ferramentas (@Tool) que alteraram dados no banco.
+ * Rastreador por requisição (ThreadLocal) para vincular a conta familiar autenticada,
+ * registrar execuções de @Tool, itens criados em lote e eventual sinalização de navegação.
  */
 @Component
 public class ToolExecutionTracker {
 
-    public record TurnSnapshot(boolean budgetMutated, List<String> executedTools) {
+    public record TurnSnapshot(
+            boolean budgetMutated,
+            List<String> executedTools,
+            String navigateTo,
+            List<String> createdItems
+    ) {
     }
 
     private static final class TurnState {
         private final FamilyAccount account;
         private boolean mutated;
         private final List<String> tools = new ArrayList<>();
+        private String navigateTo;
+        private final List<String> createdItems = new ArrayList<>();
 
         private TurnState(FamilyAccount account) {
             this.account = account;
@@ -57,12 +64,29 @@ public class ToolExecutionTracker {
         }
     }
 
+    public void recordBatchCreation(String toolName, String navigateTo, List<String> summaryItems) {
+        TurnState state = currentTurn.get();
+        if (state != null) {
+            state.mutated = true;
+            state.tools.add(toolName);
+            state.navigateTo = navigateTo;
+            if (summaryItems != null) {
+                state.createdItems.addAll(summaryItems);
+            }
+        }
+    }
+
     public TurnSnapshot finishTurn() {
         TurnState state = currentTurn.get();
         currentTurn.remove();
         if (state == null) {
-            return new TurnSnapshot(false, List.of());
+            return new TurnSnapshot(false, List.of(), null, List.of());
         }
-        return new TurnSnapshot(state.mutated, List.copyOf(state.tools));
+        return new TurnSnapshot(
+                state.mutated,
+                List.copyOf(state.tools),
+                state.navigateTo,
+                List.copyOf(state.createdItems)
+        );
     }
 }

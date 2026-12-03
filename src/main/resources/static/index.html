@@ -17,7 +17,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
 
-  <!-- Tipografia legível para todas as idades -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -59,77 +58,22 @@
       line-height: 1.5;
       -webkit-tap-highlight-color: transparent;
     }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #382F29;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #4D4139;
-    }
-
-    input[type="range"].casa-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"].casa-slider::-webkit-slider-runnable-track {
-      height: 10px;
-      border-radius: 9999px;
-      background: #382F29;
-    }
-    input[type="range"].casa-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 24px;
-      width: 24px;
-      border-radius: 9999px;
-      background: #C96442;
-      border: 3px solid #14110F;
-      margin-top: -7px;
-      box-shadow: 0 0 0 2px rgba(201, 100, 66, 0.4);
-      transition: transform 0.15s ease;
-    }
-    input[type="range"].casa-slider:hover::-webkit-slider-thumb {
-      transform: scale(1.08);
-    }
-    input[type="range"].casa-slider-ochre::-webkit-slider-thumb {
-      background: #D9A04E;
-      box-shadow: 0 0 0 2px rgba(217, 160, 78, 0.4);
-    }
-
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #382F29; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4D4139; }
+    input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(0.85); cursor: pointer; }
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-in {
-      animation: fadeSlideUp 0.22s ease-out forwards;
-    }
-
-    @keyframes bounceDot {
-      0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
-      40% { transform: scale(1.1); opacity: 1; }
-    }
-    .dot-1 { animation: bounceDot 1.2s infinite 0s; }
-    .dot-2 { animation: bounceDot 1.2s infinite 0.15s; }
-    .dot-3 { animation: bounceDot 1.2s infinite 0.3s; }
+    .animate-in { animation: fadeSlideUp 0.2s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen bg-casa-bg text-casa-cream antialiased selection:bg-casa-terra/30 selection:text-casa-cream overflow-x-hidden">
 
-  <!-- Lista global de autocomplete para contas e entradas da casa -->
+  <!-- Autocomplete global de contas e entradas -->
   <datalist id="account-suggestions">
     <option value="Aluguel"></option>
     <option value="Mercado / Comida"></option>
@@ -143,60 +87,68 @@
     <option value="Condomínio"></option>
     <option value="Dentista"></option>
     <option value="Academia"></option>
+    <option value="Faculdade / Curso"></option>
     <option value="Parcela do Cartão"></option>
+  </datalist>
+
+  <datalist id="income-suggestions">
     <option value="Meu Salário"></option>
     <option value="Salário da Mãe"></option>
     <option value="Vale Alimentação"></option>
     <option value="Aposentadoria / Pensão"></option>
     <option value="Renda Extra"></option>
+    <option value="Décimo Terceiro / Férias"></option>
   </datalist>
 
   <div class="flex min-h-screen w-full">
 
     <!-- SIDEBAR DESKTOP -->
     <aside class="hidden md:flex md:flex-col md:w-68 lg:w-72 fixed inset-y-0 left-0 bg-casa-card border-r border-casa-border z-30">
-      <div class="p-6 border-b border-casa-border">
-        <div class="flex items-center gap-3.5">
+      <div class="p-5 border-b border-casa-border">
+        <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-casa-terra to-casa-ochre flex items-center justify-center shadow-lg text-casa-bg font-extrabold text-xl">
             ⌂
           </div>
-          <div>
+          <div class="min-w-0">
             <h1 class="text-lg font-extrabold tracking-tight text-casa-cream leading-tight">Casa em Dia</h1>
-            <p id="sidebar-family-names" class="text-sm text-casa-muted">Em união • 11/26</p>
+            <p id="sidebar-family-names" class="text-xs text-casa-muted truncate">Em união</p>
           </div>
         </div>
       </div>
 
-      <nav class="flex-1 p-4 space-y-2" id="desktop-nav">
-        <button data-tab="painel" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <nav class="flex-1 p-3.5 space-y-1.5" id="desktop-nav">
+        <button data-tab="casa" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <span>🏠</span>
           <span>Nossa Casa</span>
         </button>
-        <button data-tab="comprar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <button data-tab="comparar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <span>📊</span>
+          <span>Comparar Meses</span>
+        </button>
+        <button data-tab="comprar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <span>🛍️</span>
           <span>Cabe no Bolso?</span>
         </button>
-        <button data-tab="futuro" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <button data-tab="futuro" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <span>🌱</span>
           <span>Planos pro Futuro</span>
         </button>
-        <button data-tab="consultor" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-          <span>Conversar com IA</span>
+        <button data-tab="consultor" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <span>💬</span>
+          <span>Ajudante IA</span>
         </button>
       </nav>
 
-      <!-- Resumo lateral claro -->
-      <div class="p-4 m-4 rounded-2xl bg-casa-bg border border-casa-border">
-        <div class="flex items-center justify-between text-xs text-casa-muted mb-1">
-          <span id="sidebar-my-label">Livre para Você</span>
-          <span class="text-casa-green font-bold">50%</span>
+      <!-- Resumo lateral rápido -->
+      <div class="p-4 m-3.5 rounded-2xl bg-casa-bg border border-casa-border space-y-2">
+        <div class="flex items-center justify-between text-xs text-casa-muted">
+          <span>Sobra livre do mês</span>
+          <span id="sidebar-mode-badge" class="text-casa-ochre font-bold">Caixa Único</span>
         </div>
-        <div id="sidebar-my-share" class="text-xl font-extrabold text-casa-cream tabular-nums">R$ 0,00</div>
-        <div class="mt-2.5 pt-2.5 border-t border-casa-border flex items-center justify-between text-xs text-casa-muted">
-          <span id="sidebar-partner-label">Livre para Mãe</span>
-          <span id="sidebar-mom-share" class="text-casa-cream font-bold tabular-nums">R$ 0,00</span>
-        </div>
+        <div id="sidebar-free-balance" class="text-xl font-extrabold text-casa-green tabular-nums">R$ 0,00</div>
+        <button id="btn-open-members-sidebar" type="button" class="w-full mt-1 py-2 px-3 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-xs font-bold text-casa-cream transition">
+          👥 Gerenciar Moradores
+        </button>
       </div>
     </aside>
 
@@ -211,512 +163,469 @@
           </div>
           <div class="truncate">
             <div class="text-base font-extrabold text-casa-cream leading-none">Casa em Dia</div>
-            <div id="mobile-family-names" class="text-xs text-casa-muted mt-0.5 truncate">Em união • 11/26</div>
+            <div id="mobile-family-names" class="text-xs text-casa-muted mt-0.5 truncate">Em união</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="mobile-btn-undo" type="button" disabled title="Desfazer última alteração" class="p-2 rounded-xl bg-casa-card border border-casa-border text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+          <button id="mobile-btn-undo" type="button" disabled title="Desfazer última alteração" class="p-2 rounded-xl bg-casa-card border border-casa-border text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed">
+            ↶
           </button>
-          <button id="mobile-btn-redo" type="button" disabled title="Refazer alteração" class="p-2 rounded-xl bg-casa-card border border-casa-border text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"/></svg>
+          <button id="mobile-btn-redo" type="button" disabled title="Refazer alteração" class="p-2 rounded-xl bg-casa-card border border-casa-border text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed">
+            ↷
           </button>
-          <button id="mobile-quick-add" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-casa-terra text-white text-xs font-bold active:scale-95 transition">
-            <span>+ Conta</span>
+          <button id="mobile-btn-members" type="button" title="Moradores da Casa" class="px-2.5 py-2 rounded-xl bg-casa-card border border-casa-border text-xs font-bold text-casa-ochre">
+            👥
           </button>
           <form action="/logout" method="post" class="inline">
-            <button type="submit" title="Sair da conta" class="px-2.5 py-2 rounded-xl text-casa-muted hover:text-casa-cream border border-casa-border text-xs font-semibold transition">
+            <button type="submit" class="px-2.5 py-2 rounded-xl text-casa-muted hover:text-casa-cream border border-casa-border text-xs font-semibold">
               Sair
             </button>
           </form>
         </div>
       </header>
 
-      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-12">
+      <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-12">
 
-        <!-- BARRA SUPERIOR DESKTOP: DESFAZER / REFAZER + SAIR -->
-        <div class="hidden md:flex items-center justify-between gap-3 mb-5 pb-3 border-b border-casa-border/70">
+        <!-- BARRA SUPERIOR DESKTOP: UNDO / REDO + MORADORES + SAIR -->
+        <div class="hidden md:flex items-center justify-between gap-3 mb-5 pb-3 border-b border-casa-border/80">
           <div class="flex items-center gap-2">
-            <button id="btn-undo" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
-              <svg class="w-4 h-4 text-casa-ochre" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+            <button id="btn-undo" type="button" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
+              <span class="text-casa-ochre">↶</span>
               <span>Desfazer</span>
             </button>
-            <button id="btn-redo" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
-              <svg class="w-4 h-4 text-casa-ochre" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"/></svg>
+            <button id="btn-redo" type="button" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream disabled:opacity-35 disabled:cursor-not-allowed transition">
+              <span class="text-casa-ochre">↷</span>
               <span>Refazer</span>
             </button>
-            <span id="history-hint" class="text-xs text-casa-muted ml-1"></span>
+            <span id="history-hint" class="text-xs text-casa-muted ml-2"></span>
           </div>
 
-          <form action="/logout" method="post" class="inline">
-            <button type="submit" id="btn-logout-desktop" title="Encerrar sessão" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-casa-muted hover:text-casa-cream hover:bg-casa-card border border-transparent hover:border-casa-border text-sm font-semibold transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
-              <span>Sair</span>
+          <div class="flex items-center gap-2.5">
+            <button id="btn-open-members-top" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-ochre transition">
+              <span>👥 Moradores da Casa</span>
             </button>
-          </form>
+            <form action="/logout" method="post" class="inline">
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-muted hover:text-casa-cream transition">
+                <span>Sair</span>
+              </button>
+            </form>
+          </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- ABA 1: NOSSA CASA                                         -->
-        <!-- ========================================================= -->
-        <section id="tab-painel" class="tab-section space-y-6 animate-in">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- AVISO DISCRETO DE LANÇAMENTO EM LOTE PELA IA -->
+        <div id="batch-created-banner" class="hidden mb-5 p-4 rounded-2xl bg-casa-green/15 border border-casa-green/60 animate-in">
+          <div class="flex items-start justify-between gap-3">
             <div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-casa-cream">Nossa Casa em Dia</h2>
-              <p id="painel-subtitle" class="text-base text-casa-muted mt-1">Tudo explicado de um jeito simples e dividido com justiça</p>
+              <div class="text-sm font-extrabold text-casa-cream flex items-center gap-2">
+                <span>✨ Lançamento inteligente concluído! Sua casa já está organizada:</span>
+              </div>
+              <ul id="batch-created-list" class="mt-2 space-y-1 text-sm text-casa-cream/90 list-disc list-inside"></ul>
             </div>
-            <button id="btn-open-modal" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-white font-bold text-base shadow-lg active:scale-[0.99] transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>Nova Conta ou Entrada</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-undo-batch" type="button" class="px-3 py-1.5 rounded-xl bg-casa-card border border-casa-border text-xs font-bold text-casa-ochre hover:bg-casa-elevated">
+                Desfazer lote
+              </button>
+              <button id="btn-close-batch-banner" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-casa-muted hover:text-casa-cream">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- ABA 1: NOSSA CASA (TELA INICIAL UNIFICADA)                            -->
+        <!-- ===================================================================== -->
+        <section id="tab-casa" class="tab-section space-y-6 animate-in">
+
+          <!-- SELETOR DE MÊS/ANO NO TOPO + COPIAR CONTAS FIXAS -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-casa-card border border-casa-border flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-prev-month" type="button" class="px-3.5 py-2.5 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-bold text-casa-cream transition" title="Mês anterior">
+                ◀
+              </button>
+              <div class="flex items-center gap-3 bg-casa-bg border border-casa-border rounded-xl px-3.5 py-2">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-casa-muted font-bold">Mês de referência</div>
+                  <div id="current-month-label" class="text-base sm:text-lg font-extrabold text-casa-cream capitalize">Novembro de 2026</div>
+                </div>
+                <input id="month-picker" type="month" value="2026-11" aria-label="Selecionar mês e ano" class="bg-casa-card border border-casa-border rounded-lg px-2.5 py-1.5 text-sm font-semibold text-casa-cream focus:outline-none focus:border-casa-terra" />
+              </div>
+              <button id="btn-next-month" type="button" class="px-3.5 py-2.5 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-bold text-casa-cream transition" title="Próximo mês">
+                ▶
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-copy-fixed" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-casa-ochre/15 hover:bg-casa-ochre/25 border border-casa-ochre/60 text-sm font-bold text-casa-ochre transition">
+                <span>📋 Copiar contas fixas do mês passado</span>
+              </button>
+              <button id="btn-go-batch-ai" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-sm font-bold text-white transition">
+                <span>💬 Lançar várias com IA</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- RESUMO DE TOTAIS + ESCOLHA DOS 2 MODOS DE DIVISÃO -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Totais do Mês -->
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-casa-card border border-casa-border flex flex-col justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-casa-muted">Saldo livre da casa neste mês</span>
+                <div id="kpi-free-balance" class="text-3xl sm:text-4xl font-extrabold text-casa-green tabular-nums mt-1">R$ 0,00</div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-3 border-t border-casa-border">
+                <div>
+                  <div class="text-xs text-casa-muted">Dinheiro que entra</div>
+                  <div id="kpi-total-income" class="text-lg font-extrabold text-casa-cream tabular-nums">R$ 0,00</div>
+                  <div id="kpi-va-badge" class="text-[11px] text-casa-ochre mt-0.5"></div>
+                </div>
+                <div>
+                  <div class="text-xs text-casa-muted">Contas do mês</div>
+                  <div id="kpi-total-expenses" class="text-lg font-extrabold text-casa-terra tabular-nums">R$ 0,00</div>
+                  <div id="kpi-commitment" class="text-[11px] text-casa-muted mt-0.5">0% comprometido</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Seletor claro dos 2 Modos de Divisão -->
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-casa-card border border-casa-border flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold text-casa-cream">Como a família quer dividir este mês?</h2>
+                  <p id="split-mode-explanation" class="text-xs text-casa-muted mt-0.5">
+                    Soma todas as entradas, paga todas as contas e divide o saldo livre entre os moradores.
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+                <button id="mode-btn-caixa-unico" type="button" data-mode="CAIXA_UNICO" class="split-mode-btn text-left p-3.5 rounded-xl border transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm text-casa-cream">🤝 Caixa Único</span>
+                    <span class="mode-dot w-3 h-3 rounded-full border border-casa-muted"></span>
+                  </div>
+                  <p class="text-xs text-casa-muted mt-1 leading-snug">
+                    Soma todas as entradas, paga tudo e divide o que sobra igualmente entre todos.
+                  </p>
+                </button>
+
+                <button id="mode-btn-so-casa" type="button" data-mode="SO_CONTAS_DA_CASA" class="split-mode-btn text-left p-3.5 rounded-xl border transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm text-casa-cream">🏡 Só Contas da Casa</span>
+                    <span class="mode-dot w-3 h-3 rounded-full border border-casa-muted"></span>
+                  </div>
+                  <p class="text-xs text-casa-muted mt-1 leading-snug">
+                    Cada um mantém sua entrada, racha só o que é "Da Casa" e paga suas contas individuais.
+                  </p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESUMO INDIVIDUAL DINÂMICO DE CADA MORADOR -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-base font-extrabold text-casa-cream">Quanto fica livre para cada morador</h2>
+              <label class="inline-flex items-center gap-2 text-xs text-casa-ochre cursor-pointer font-semibold">
+                <input id="toggle-projection" type="checkbox" class="accent-[#D9A04E] w-4 h-4 rounded" />
+                <span>Simular sem parcelas temporárias</span>
+              </label>
+            </div>
+            <div id="member-shares-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- BLOCOS UNIFICADOS LADO A LADO: DINHEIRO QUE ENTRA + CONTAS DO MÊS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- BLOCO ESQUERDO: DINHEIRO QUE ENTRA -->
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-casa-card border border-casa-border space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-extrabold text-casa-cream flex items-center gap-2">
+                    <span class="text-casa-green">＋</span>
+                    <span>Dinheiro que entra</span>
+                  </h2>
+                  <p class="text-xs text-casa-muted">Salários, aposentadoria, extras e Vale Alimentação</p>
+                </div>
+                <span id="incomes-count-badge" class="px-2.5 py-1 rounded-full bg-casa-bg border border-casa-border text-xs font-bold text-casa-green">0</span>
+              </div>
+
+              <!-- Formulário direto de Nova Entrada -->
+              <form id="form-add-income" class="p-3.5 rounded-xl bg-casa-bg border border-casa-border space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-7">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="income-desc">De onde vem?</label>
+                    <input id="income-desc" list="income-suggestions" type="text" required placeholder="Ex: Salário, Extra, VA..." class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-green" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="income-amount">Valor (R$)</label>
+                    <input id="income-amount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream tabular-nums focus:outline-none focus:border-casa-green" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-5">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="income-member">Para quem é?</label>
+                    <select id="income-member" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-green"></select>
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="income-type">Tipo</label>
+                    <select id="income-type" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-green">
+                      <option value="CASH">Dinheiro</option>
+                      <option value="FOOD_VOUCHER">Vale Alimentação</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="income-day">Dia (opc.)</label>
+                    <input id="income-day" type="number" min="1" max="31" placeholder="05" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream tabular-nums focus:outline-none focus:border-casa-green" />
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-casa-green hover:opacity-90 text-sm font-extrabold text-casa-bg transition">
+                  + Guardar entrada
+                </button>
+              </form>
+
+              <!-- Lista de Entradas -->
+              <div id="incomes-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- BLOCO DIREITO: CONTAS DO MÊS -->
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-casa-card border border-casa-border space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-extrabold text-casa-cream flex items-center gap-2">
+                    <span class="text-casa-terra">🧾</span>
+                    <span>Contas do mês</span>
+                  </h2>
+                  <p class="text-xs text-casa-muted">Ordenadas automaticamente pelo que vence primeiro</p>
+                </div>
+                <span id="expenses-count-badge" class="px-2.5 py-1 rounded-full bg-casa-bg border border-casa-border text-xs font-bold text-casa-terra">0</span>
+              </div>
+
+              <!-- Atalhos rápidos de contas -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-casa-muted mr-1">Atalhos:</span>
+                <button type="button" data-quick-bill="Aluguel" data-quick-cat="MORADIA_ESSENCIAIS" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Aluguel</button>
+                <button type="button" data-quick-bill="Conta de Luz" data-quick-cat="MORADIA_ESSENCIAIS" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Luz</button>
+                <button type="button" data-quick-bill="Conta de Água" data-quick-cat="MORADIA_ESSENCIAIS" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Água</button>
+                <button type="button" data-quick-bill="Mercado / Comida" data-quick-cat="ALIMENTACAO" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Mercado</button>
+                <button type="button" data-quick-bill="Internet" data-quick-cat="MORADIA_ESSENCIAIS" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Internet</button>
+                <button type="button" data-quick-bill="Gás de Cozinha" data-quick-cat="MORADIA_ESSENCIAIS" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Gás</button>
+                <button type="button" data-quick-bill="Farmácia" data-quick-cat="SAUDE_ROTINA" class="quick-bill-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">Farmácia</button>
+              </div>
+
+              <!-- Formulário direto de Nova Conta -->
+              <form id="form-add-expense" class="p-3.5 rounded-xl bg-casa-bg border border-casa-border space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-7">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="expense-desc">Qual é a conta?</label>
+                    <input id="expense-desc" list="account-suggestions" type="text" required placeholder="Digite ou escolha na lista..." class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-terra" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="expense-amount">Valor (R$)</label>
+                    <input id="expense-amount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream tabular-nums focus:outline-none focus:border-casa-terra" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-5">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="expense-member">De quem é? (Da Casa / Morador)</label>
+                    <select id="expense-member" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-terra"></select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="expense-due-day">Dia venc. (opc.)</label>
+                    <input id="expense-due-day" type="number" min="1" max="31" placeholder="Ex: 10" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream tabular-nums focus:outline-none focus:border-casa-terra" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-casa-muted mb-1" for="expense-category">Grupo</label>
+                    <select id="expense-category" class="w-full px-3 py-2 rounded-xl bg-casa-card border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-terra">
+                      <option value="MORADIA_ESSENCIAIS">Casa e Essenciais</option>
+                      <option value="ALIMENTACAO">Mercado e Comida</option>
+                      <option value="SAUDE_ROTINA">Saúde e Rotina</option>
+                      <option value="COMPRAS_PARCELAMENTOS">Compras e Parcelas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div class="flex flex-wrap items-center gap-4 text-xs text-casa-muted">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input id="expense-recurring" type="checkbox" checked class="accent-[#38A169] w-4 h-4 rounded" />
+                      <span>Conta fixa todo mês</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input id="expense-exclude-proj" type="checkbox" class="accent-[#D9A04E] w-4 h-4 rounded" />
+                      <span>Parcela que acaba logo</span>
+                    </label>
+                  </div>
+
+                  <button type="submit" class="py-2.5 px-5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-sm font-extrabold text-white transition">
+                    + Guardar conta
+                  </button>
+                </div>
+              </form>
+
+              <!-- Lista de Contas do Mês -->
+              <div id="expenses-list" class="space-y-2.5"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ABA 2: COMPARAR MESES                                                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-comparar" class="tab-section hidden space-y-6 animate-in">
+          <div class="p-5 rounded-2xl bg-casa-card border border-casa-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-casa-cream">Comparar Meses da Família</h2>
+              <p class="text-sm text-casa-muted">Acompanhe tudo que entrou, contas pagas/pendentes e a sobra real de cada mês.</p>
+            </div>
+            <button id="btn-refresh-comparison" type="button" class="px-4 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-bold text-casa-ochre">
+              ↻ Atualizar comparativo
             </button>
           </div>
 
-          <!-- TELA INICIAL GUIADA (EXIBIDA QUANDO A CONTA ESTÁ ZERADA) -->
-          <div id="guided-empty-state" class="hidden rounded-3xl bg-casa-card border border-casa-border p-5 sm:p-7 space-y-6 shadow-xl">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div class="md:col-span-5 rounded-2xl overflow-hidden border border-casa-border bg-casa-elevated">
-                <img src="/images/family-union.png" alt="Família negra organizando as contas em união" class="w-full h-auto object-cover" />
-              </div>
-              <div class="md:col-span-7 space-y-3">
-                <span class="inline-block px-3 py-1 rounded-full bg-casa-terra/20 border border-casa-terra/40 text-casa-ochre text-xs font-bold uppercase tracking-wide">
-                  Começando do zero
-                </span>
-                <h3 class="text-xl sm:text-2xl font-extrabold text-casa-cream leading-snug">
-                  Vamos montar a organização da casa juntos, sem pressa!
-                </h3>
-                <p class="text-base text-casa-muted leading-relaxed">
-                  "Organizar e construir algo com quem você ama é maravilhoso. Não faça disso uma briga, faça disso uma união."
-                </p>
-                <p class="text-sm text-casa-muted">
-                  Toque em qualquer botão abaixo para cadastrar suas primeiras entradas e as contas principais da casa:
-                </p>
-              </div>
+          <!-- Resumo de Médias -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-2xl bg-casa-card border border-casa-border">
+              <div class="text-xs text-casa-muted">Meses com registros</div>
+              <div id="cmp-months-count" class="text-2xl font-extrabold text-casa-cream mt-1">0</div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-casa-border">
-              <div class="rounded-2xl bg-casa-bg border border-casa-border p-4 space-y-3">
-                <div class="text-sm font-bold text-casa-green">1º Passo — O que entra de dinheiro no mês</div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" data-preset-type="income" data-preset-label="Meu Salário" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Meu Salário</button>
-                  <button type="button" data-preset-type="income" data-preset-label="Salário da Mãe" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Salário da Mãe</button>
-                  <button type="button" data-preset-type="va" data-preset-label="Vale Alimentação" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Vale Alimentação</button>
-                  <button type="button" data-preset-type="income" data-preset-label="Renda Extra" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Renda Extra</button>
-                </div>
-              </div>
-
-              <div class="rounded-2xl bg-casa-bg border border-casa-border p-4 space-y-3">
-                <div class="text-sm font-bold text-casa-ochre">2º Passo — Contas principais da casa</div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" data-preset-type="expense" data-preset-cat="Moradia, Educação & Essenciais" data-preset-label="Aluguel" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Aluguel</button>
-                  <button type="button" data-preset-type="expense" data-preset-cat="Moradia, Educação & Essenciais" data-preset-label="Mercado / Comida" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Mercado / Comida</button>
-                  <button type="button" data-preset-type="expense" data-preset-cat="Moradia, Educação & Essenciais" data-preset-label="Conta de Luz" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Conta de Luz</button>
-                  <button type="button" data-preset-type="expense" data-preset-cat="Moradia, Educação & Essenciais" data-preset-label="Internet / Wi-Fi" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Internet</button>
-                  <button type="button" data-preset-type="expense" data-preset-cat="Saúde, Rotina & Assinaturas" data-preset-label="Farmácia / Remédios" class="preset-starter-btn px-3.5 py-2 rounded-xl bg-casa-card hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition">+ Farmácia</button>
-                </div>
-              </div>
+            <div class="p-4 rounded-2xl bg-casa-card border border-casa-border">
+              <div class="text-xs text-casa-muted">Média de entradas</div>
+              <div id="cmp-avg-income" class="text-2xl font-extrabold text-casa-cream tabular-nums mt-1">R$ 0,00</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-casa-card border border-casa-border">
+              <div class="text-xs text-casa-muted">Média de contas</div>
+              <div id="cmp-avg-expenses" class="text-2xl font-extrabold text-casa-terra tabular-nums mt-1">R$ 0,00</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-casa-card border border-casa-border">
+              <div class="text-xs text-casa-muted">Melhor mês da casa</div>
+              <div id="cmp-best-month" class="text-xl font-extrabold text-casa-green mt-1">—</div>
             </div>
           </div>
 
-          <!-- LANÇAMENTO RÁPIDO COM AUTOCOMPLETE E ATALHOS -->
-          <div class="rounded-2xl bg-casa-card border border-casa-border p-4 sm:p-5 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-bold text-casa-cream">Adicionar conta rapidinho</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-quick-account="Conta de Luz" class="quick-account-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-muted hover:text-casa-cream transition">Luz</button>
-                <button type="button" data-quick-account="Conta de Água" class="quick-account-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-muted hover:text-casa-cream transition">Água</button>
-                <button type="button" data-quick-account="Mercado / Comida" class="quick-account-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-muted hover:text-casa-cream transition">Mercado</button>
-                <button type="button" data-quick-account="Gás de Cozinha" class="quick-account-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-muted hover:text-casa-cream transition">Gás</button>
-                <button type="button" data-quick-account="Farmácia / Remédios" class="quick-account-chip px-2.5 py-1 rounded-lg bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-muted hover:text-casa-cream transition">Farmácia</button>
-              </div>
+          <!-- Lista Visual e Barras de Evolução Mês a Mês -->
+          <div id="comparison-months-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ABA 3: CABE NO BOLSO? (SIMULADOR DE COMPRA)                           -->
+        <!-- ===================================================================== -->
+        <section id="tab-comprar" class="tab-section hidden space-y-5 animate-in">
+          <div class="p-6 rounded-2xl bg-casa-card border border-casa-border space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-casa-cream">Cabe no Bolso este mês?</h2>
+              <p class="text-sm text-casa-muted">Teste uma compra antes de passar o cartão sem alterar suas contas salvas.</p>
             </div>
 
-            <form id="quick-inline-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <form id="form-sim-purchase" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div class="sm:col-span-5">
-                <input
-                  id="quick-inline-label"
-                  type="text"
-                  list="account-suggestions"
-                  placeholder="Digite ou escolha (ex: Conta de Luz, Mercado...)"
-                  class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3 text-base text-casa-cream placeholder-casa-muted/65 outline-none transition"
-                />
+                <label class="block text-xs font-semibold text-casa-muted mb-1" for="sim-purchase-desc">O que pretende comprar?</label>
+                <input id="sim-purchase-desc" type="text" required placeholder="Ex: Ventilador, Tênis, Presente..." class="w-full px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream" />
               </div>
               <div class="sm:col-span-3">
-                <input
-                  id="quick-inline-amount"
-                  type="text"
-                  inputmode="decimal"
-                  placeholder="Valor R$ 0,00"
-                  class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3 text-base font-bold text-casa-cream tabular-nums placeholder-casa-muted/65 outline-none transition"
-                />
+                <label class="block text-xs font-semibold text-casa-muted mb-1" for="sim-purchase-amount">Valor (R$)</label>
+                <input id="sim-purchase-amount" type="number" step="0.01" min="0.01" required placeholder="65,00" class="w-full px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream tabular-nums" />
               </div>
-              <div class="sm:col-span-2">
-                <select id="quick-inline-scope" aria-label="Quem paga" class="w-full h-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-3 py-3 text-sm font-semibold text-casa-cream outline-none">
-                  <option value="unificado">Casa toda (50/50)</option>
-                  <option value="minha_parte">Só minha parte</option>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-casa-muted mb-1" for="sim-purchase-scope">De onde sairia?</label>
+                <select id="sim-purchase-scope" class="w-full px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream">
+                  <option value="UNIFIED">Do saldo da Casa</option>
+                  <option value="USER_SHARE">Da parte do 1º morador</option>
+                  <option value="MOTHER_SHARE">Da parte do 2º morador</option>
                 </select>
               </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full h-full py-3 px-4 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-white font-bold text-sm transition">
-                  Adicionar
+              <div class="sm:col-span-12">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-sm font-extrabold text-white transition">
+                  Testar compra agora
                 </button>
               </div>
             </form>
+
+            <div id="sim-purchase-result" class="hidden p-4 rounded-xl bg-casa-bg border border-casa-border space-y-2"></div>
           </div>
-
-          <!-- CARD PRINCIPAL: DIVISÃO MEIO A MEIO (50/50) -->
-          <div class="rounded-3xl bg-casa-card border border-casa-terra/40 p-5 sm:p-6 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-3 py-1 rounded-lg bg-casa-green/20 border border-casa-green/40 text-casa-cream text-xs font-bold">
-                  Divisão Justa Meio a Meio (50 / 50)
-                </span>
-                <span id="projection-badge" class="hidden px-3 py-1 rounded-lg bg-casa-ochre/20 border border-casa-ochre/45 text-casa-ochre text-xs font-bold">
-                  Vendo sem as parcelas que vão acabar
-                </span>
-              </div>
-              <span class="text-sm text-casa-muted">O que fica livre para cada um depois de pagar as contas da casa</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="rounded-2xl bg-casa-bg border border-casa-green/35 p-5 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-semibold text-casa-muted">Parte livre de</span>
-                  <span id="hero-my-name" class="text-sm font-bold text-casa-green">Você</span>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2.5 flex-wrap">
-                  <span id="hero-my-share" class="text-3xl sm:text-4xl font-extrabold text-casa-cream tabular-nums tracking-tight">R$ 0,00</span>
-                  <span id="hero-my-diff" class="hidden text-xs font-bold text-casa-green bg-casa-green/20 px-2.5 py-1 rounded-lg tabular-nums"></span>
-                </div>
-                <p id="hero-my-note" class="text-sm text-casa-muted mt-2">Metade do que sobra no mês</p>
-              </div>
-
-              <div class="rounded-2xl bg-casa-bg border border-casa-ochre/35 p-5 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-semibold text-casa-muted">Parte livre de</span>
-                  <span id="hero-partner-name" class="text-sm font-bold text-casa-ochre">Mãe</span>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2.5 flex-wrap">
-                  <span id="hero-mom-share" class="text-3xl sm:text-4xl font-extrabold text-casa-cream tabular-nums tracking-tight">R$ 0,00</span>
-                  <span id="hero-mom-diff" class="hidden text-xs font-bold text-casa-ochre bg-casa-ochre/20 px-2.5 py-1 rounded-lg tabular-nums"></span>
-                </div>
-                <p class="text-sm text-casa-muted mt-2">Metade do que sobra no mês</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3 RESUMOS GRANDES E LEGÍVEIS -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="rounded-2xl bg-casa-card border border-casa-border p-5">
-              <div class="text-sm font-semibold text-casa-muted">Tudo que entra no mês</div>
-              <div id="kpi-income" class="text-2xl font-extrabold text-casa-cream tabular-nums mt-2">R$ 0,00</div>
-              <div id="kpi-income-sub" class="text-sm text-casa-muted mt-1 tabular-nums">Dinheiro + Vale Alimentação</div>
-            </div>
-
-            <div class="rounded-2xl bg-casa-card border border-casa-border p-5">
-              <div class="text-sm font-semibold text-casa-muted">Total das contas</div>
-              <div id="kpi-expenses" class="text-2xl font-extrabold text-casa-cream tabular-nums mt-2">R$ 0,00</div>
-              <div id="kpi-expenses-sub" class="text-sm text-casa-muted mt-1 tabular-nums">0,0% do que entra</div>
-            </div>
-
-            <div class="rounded-2xl bg-casa-card border border-casa-border p-5">
-              <div class="text-sm font-semibold text-casa-muted">Dinheiro livre da casa</div>
-              <div id="kpi-balance" class="text-2xl font-extrabold text-casa-green tabular-nums mt-2">R$ 0,00</div>
-              <div id="kpi-balance-sub" class="text-sm text-casa-muted mt-1 tabular-nums">Para dividir entre vocês</div>
-            </div>
-          </div>
-
-          <!-- TOGGLE DE ALÍVIO DAS PARCELAS -->
-          <div id="projection-toggle-card" class="rounded-2xl bg-casa-card border border-casa-ochre/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="text-base font-bold text-casa-cream">Ver como fica quando as parcelas acabarem</div>
-              <p id="projection-desc" class="text-sm text-casa-muted mt-0.5">
-                Mostra quanto vai sobrar a mais todo mês quando as compras parceladas terminarem.
-              </p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer self-end sm:self-center shrink-0">
-              <input type="checkbox" id="toggle-projection" class="sr-only peer" />
-              <div class="w-14 h-8 bg-casa-bg rounded-full peer border border-casa-border peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-casa-muted peer-checked:after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-casa-terra peer-checked:border-casa-terra"></div>
-            </label>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-casa-muted px-1">
-            <span>Dica: toque em cima do <strong class="text-casa-cream font-bold">valor em R$</strong> de qualquer conta para ajustar os centavos.</span>
-            <span id="paid-progress-label" class="tabular-nums font-semibold text-casa-ochre"></span>
-          </div>
-
-          <!-- LISTAS DE ENTRADAS E CONTAS -->
-          <div id="lists-container" class="space-y-5"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- ABA 2: CABE NO BOLSO?                                     -->
-        <!-- ========================================================= -->
-        <section id="tab-comprar" class="tab-section hidden space-y-6 animate-in">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-casa-cream">Cabe no Bolso?</h2>
-            <p class="text-base text-casa-muted mt-1">Faça o teste antes de comprar e veja na hora se o mês continua tranquilo.</p>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-6 rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 space-y-5">
-              <div>
-                <label for="buy-desc" class="block text-sm font-bold text-casa-cream mb-2">O que você quer comprar?</label>
-                <input
-                  id="buy-desc"
-                  type="text"
-                  list="account-suggestions"
-                  placeholder="Ex: Shampoo, Ventilador, Presente..."
-                  class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3.5 text-base text-casa-cream placeholder-casa-muted/60 outline-none transition"
-                />
-              </div>
-
-              <div>
-                <label for="buy-value" class="block text-sm font-bold text-casa-cream mb-2">Qual é o valor?</label>
-                <div class="relative">
-                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-casa-muted">R$</span>
-                  <input
-                    id="buy-value"
-                    type="text"
-                    inputmode="decimal"
-                    placeholder="0,00"
-                    class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra pl-12 pr-4 py-3.5 text-xl font-extrabold text-casa-cream tabular-nums placeholder-casa-muted/50 outline-none transition"
-                  />
-                </div>
-                <div class="flex flex-wrap gap-2 mt-3">
-                  <button type="button" data-quick-val="50" class="quick-buy-btn px-3.5 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition tabular-nums">R$ 50</button>
-                  <button type="button" data-quick-val="65" class="quick-buy-btn px-3.5 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition tabular-nums">R$ 65</button>
-                  <button type="button" data-quick-val="150" class="quick-buy-btn px-3.5 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition tabular-nums">R$ 150</button>
-                  <button type="button" data-quick-val="300" class="quick-buy-btn px-3.5 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-sm font-semibold text-casa-cream transition tabular-nums">R$ 300</button>
-                </div>
-              </div>
-
-              <div>
-                <span class="block text-sm font-bold text-casa-cream mb-2">Quem vai pagar essa compra?</span>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button type="button" id="scope-minha" class="buy-scope-btn rounded-xl p-4 text-left border transition-all">
-                    <div class="text-base font-bold text-casa-cream">Só da minha parte</div>
-                    <div class="text-xs text-casa-muted mt-0.5">Não mexe na parte da outra pessoa</div>
-                  </button>
-                  <button type="button" id="scope-unificado" class="buy-scope-btn rounded-xl p-4 text-left border transition-all">
-                    <div class="text-base font-bold text-casa-cream">Conta da casa toda</div>
-                    <div class="text-xs text-casa-muted mt-0.5">Divide metade pra cada um</div>
-                  </button>
-                </div>
-              </div>
+        <!-- ===================================================================== -->
+        <!-- ABA 4: PLANOS PRO FUTURO (SIMULADOR DE RENDA 50/30/20)                -->
+        <!-- ===================================================================== -->
+        <section id="tab-futuro" class="tab-section hidden space-y-5 animate-in">
+          <div class="p-6 rounded-2xl bg-casa-card border border-casa-border space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-casa-cream">Planos pro Futuro da Família</h2>
+              <p class="text-sm text-casa-muted">Simule um aumento de renda e veja uma sugestão simples 50/30/20 para guardar e realizar sonhos.</p>
             </div>
 
-            <div class="lg:col-span-6 rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 flex flex-col justify-between" id="buy-verdict-card">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <span class="text-sm font-bold text-casa-muted">Resultado do Teste</span>
-                  <span id="buy-status-pill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-casa-bg text-casa-muted border border-casa-border">
-                    Digite um valor
-                  </span>
-                </div>
+            <form id="form-sim-salary" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-casa-muted mb-1" for="sim-new-salary">Nova renda principal (R$)</label>
+                <input id="sim-new-salary" type="number" step="0.01" min="0" required placeholder="3500,00" class="w-full px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream tabular-nums" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-casa-muted mb-1" for="sim-mother-income">Renda familiar somada (opcional)</label>
+                <input id="sim-mother-income" type="number" step="0.01" min="0" placeholder="Manter atual" class="w-full px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream tabular-nums" />
+              </div>
+              <div class="sm:col-span-4 flex items-center gap-3 pb-2">
+                <label class="inline-flex items-center gap-2 text-xs text-casa-cream cursor-pointer">
+                  <input id="sim-exclude-inst" type="checkbox" checked class="accent-[#38A169] w-4 h-4" />
+                  <span>Sem parcelas temporárias</span>
+                </label>
+              </div>
+              <div class="sm:col-span-12">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-casa-ochre text-casa-bg text-sm font-extrabold hover:opacity-90 transition">
+                  Simular plano futuro
+                </button>
+              </div>
+            </form>
 
-                <p id="buy-status-message" class="text-base text-casa-cream leading-relaxed">
-                  Coloque o valor ao lado para ver quanto vai sobrar depois dessa compra.
+            <div id="sim-salary-result" class="hidden p-4 rounded-xl bg-casa-bg border border-casa-border space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ABA 5: AJUDANTE IA (LANÇAMENTO EM LOTE + DÚVIDAS)                     -->
+        <!-- ===================================================================== -->
+        <section id="tab-consultor" class="tab-section hidden space-y-4 animate-in">
+          <div class="p-5 rounded-2xl bg-casa-card border border-casa-border space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-casa-border">
+              <div>
+                <h2 class="text-xl font-extrabold text-casa-cream">Ajudante da Casa em Dia (IA)</h2>
+                <p class="text-xs text-casa-muted">
+                  Escreva tudo de uma vez e eu separo entradas, contas, moradores e vencimentos pra você!
                 </p>
-
-                <div class="grid grid-cols-2 gap-3 mt-5">
-                  <div class="rounded-xl bg-casa-bg border border-casa-border p-4">
-                    <div class="text-xs font-semibold text-casa-muted">Livre hoje</div>
-                    <div id="buy-before" class="text-xl font-extrabold text-casa-cream tabular-nums mt-1">R$ 0,00</div>
-                  </div>
-                  <div class="rounded-xl bg-casa-bg border border-casa-border p-4">
-                    <div class="text-xs font-semibold text-casa-muted">Fica livre depois</div>
-                    <div id="buy-after" class="text-xl font-extrabold text-casa-green tabular-nums mt-1">R$ 0,00</div>
-                  </div>
-                </div>
-
-                <div class="mt-5">
-                  <div class="flex items-center justify-between text-sm mb-2">
-                    <span class="text-casa-muted">Quanto usa do que sobrou</span>
-                    <span id="buy-percent" class="font-extrabold text-casa-cream tabular-nums">0,0%</span>
-                  </div>
-                  <div class="w-full h-3 bg-casa-bg rounded-full overflow-hidden border border-casa-border">
-                    <div id="buy-bar" class="h-full rounded-full bg-casa-green transition-all duration-300" style="width: 0%"></div>
-                  </div>
-                  <div id="buy-extra-note" class="text-sm text-casa-muted mt-2.5"></div>
-                </div>
               </div>
+              <span class="text-xs px-3 py-1 rounded-full bg-casa-bg border border-casa-border text-casa-ochre font-semibold">
+                Conhece os moradores e modo da sua casa
+              </span>
+            </div>
 
-              <button id="btn-confirm-buy" type="button" disabled class="mt-6 w-full py-4 px-4 rounded-xl bg-casa-terra hover:bg-casa-terraHover disabled:bg-casa-bg disabled:text-casa-muted/50 disabled:border disabled:border-casa-border disabled:cursor-not-allowed text-white font-bold text-base transition flex items-center justify-center gap-2">
-                <span>Confirmar e Anotar nas Contas</span>
+            <!-- Sugestões rápidas incluindo Lançamento em Lote -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-chat-prompt="Meu salário é 2100, da mãe é 2000. Aluguel 2300 dia 10, luz 300 dia 15, dentista da mãe 140" class="chat-chip px-3 py-1.5 rounded-xl bg-casa-terra/20 hover:bg-casa-terra/30 border border-casa-terra/60 text-xs font-bold text-casa-cream transition">
+                ✨ Exemplo em lote: Salários + Aluguel + Luz + Dentista
               </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- ABA 3: PLANOS PRO FUTURO                                  -->
-        <!-- ========================================================= -->
-        <section id="tab-futuro" class="tab-section hidden space-y-6 animate-in">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-casa-cream">Planos pro Futuro</h2>
-            <p class="text-base text-casa-muted mt-1">Mexa nas barras abaixo para imaginar um aumento de renda e planejar sonhos em família.</p>
-          </div>
-
-          <div class="rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 space-y-6">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label for="slider-my-salary" class="text-base font-bold text-casa-cream">Sua Renda no Futuro</label>
-                <span id="fut-my-salary-val" class="text-xl font-extrabold text-casa-terra tabular-nums">R$ 3.500,00</span>
-              </div>
-              <input id="slider-my-salary" type="range" min="1000" max="10000" step="50" value="3500" class="casa-slider w-full" />
-              <div class="flex justify-between text-xs text-casa-muted mt-1.5 tabular-nums">
-                <span>R$ 1.000</span>
-                <span>R$ 5.000</span>
-                <span>R$ 10.000</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label id="fut-partner-slider-label" for="slider-mom-income" class="text-base font-bold text-casa-cream">Renda da Mãe no Futuro</label>
-                <span id="fut-mom-income-val" class="text-xl font-extrabold text-casa-ochre tabular-nums">R$ 3.450,00</span>
-              </div>
-              <input id="slider-mom-income" type="range" min="0" max="10000" step="50" value="3450" class="casa-slider casa-slider-ochre w-full" />
-              <div class="flex justify-between text-xs text-casa-muted mt-1.5 tabular-nums">
-                <span>R$ 0</span>
-                <span>R$ 5.000</span>
-                <span>R$ 10.000</span>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-casa-border flex flex-wrap items-center gap-3">
-              <label class="inline-flex items-center gap-2.5 text-sm text-casa-cream cursor-pointer bg-casa-bg border border-casa-border px-4 py-2.5 rounded-xl hover:border-casa-terra transition">
-                <input id="fut-no-bank-discount" type="checkbox" class="w-4 h-4 accent-[#38A169]" />
-                <span>Sem desconto do banco na entrada</span>
-              </label>
-              <label class="inline-flex items-center gap-2.5 text-sm text-casa-cream cursor-pointer bg-casa-bg border border-casa-border px-4 py-2.5 rounded-xl hover:border-casa-ochre transition">
-                <input id="fut-no-installments" type="checkbox" class="w-4 h-4 accent-[#D9A04E]" />
-                <span>Sem as parcelas marcadas para acabar</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 space-y-5">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-casa-muted">Comparação Hoje vs. Futuro</span>
-                <span id="fut-delta-badge" class="px-3 py-1 rounded-lg bg-casa-green/20 text-casa-green text-xs font-extrabold tabular-nums">+R$ 0,00/mês</span>
-              </div>
-
-              <div class="space-y-4">
-                <div>
-                  <div class="flex justify-between text-sm mb-1.5">
-                    <span class="text-casa-muted">Sobra Livre Hoje</span>
-                    <span id="fut-today-balance" class="font-bold text-casa-cream tabular-nums">R$ 0,00</span>
-                  </div>
-                  <div class="w-full h-3 bg-casa-bg rounded-full overflow-hidden">
-                    <div id="fut-bar-today" class="h-full bg-casa-muted/60 rounded-full transition-all duration-300" style="width: 30%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-sm mb-1.5">
-                    <span class="text-casa-cream font-bold">Nova Sobra Livre</span>
-                    <span id="fut-future-balance" class="font-extrabold text-casa-green tabular-nums">R$ 0,00</span>
-                  </div>
-                  <div class="w-full h-3 bg-casa-bg rounded-full overflow-hidden">
-                    <div id="fut-bar-future" class="h-full bg-gradient-to-r from-casa-terra to-casa-green rounded-full transition-all duration-300" style="width: 80%"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 pt-2">
-                <div class="rounded-xl bg-casa-bg border border-casa-border p-4">
-                  <div class="text-xs font-semibold text-casa-muted">Cada um hoje</div>
-                  <div id="fut-today-each" class="text-lg font-extrabold text-casa-cream tabular-nums mt-1">R$ 0,00</div>
-                </div>
-                <div class="rounded-xl bg-casa-bg border border-casa-green/40 p-4">
-                  <div class="text-xs font-semibold text-casa-green">Cada um no futuro</div>
-                  <div id="fut-future-each" class="text-xl font-extrabold text-casa-green tabular-nums mt-1">R$ 0,00</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-extrabold text-casa-cream">Sugestão simples para usar o dinheiro extra</h3>
-                <p id="fut-alloc-subtitle" class="text-sm text-casa-muted mt-1 mb-4">
-                  Como dividir a sua parte do ganho a mais sem aperto:
-                </p>
-
-                <div class="space-y-3">
-                  <div class="p-4 rounded-xl bg-casa-bg border border-casa-border">
-                    <div class="flex items-center justify-between text-sm mb-1">
-                      <span class="font-bold text-casa-green">Metade (50%) — Guardar pra imprevistos</span>
-                      <span id="alloc-50" class="font-extrabold text-casa-cream tabular-nums">R$ 0,00/mês</span>
-                    </div>
-                    <div id="alloc-50-year" class="text-xs text-casa-muted tabular-nums">Em 1 ano: R$ 0,00 guardados com tranquilidade</div>
-                  </div>
-                  <div class="p-4 rounded-xl bg-casa-bg border border-casa-border">
-                    <div class="flex items-center justify-between text-sm mb-1">
-                      <span class="font-bold text-casa-ochre">30% — Realizar planos ou adiantar parcelas</span>
-                      <span id="alloc-30" class="font-extrabold text-casa-cream tabular-nums">R$ 0,00/mês</span>
-                    </div>
-                    <div class="text-xs text-casa-muted">Ajuda a realizar conquistas da casa mais cedo</div>
-                  </div>
-                  <div class="p-4 rounded-xl bg-casa-bg border border-casa-border">
-                    <div class="flex items-center justify-between text-sm mb-1">
-                      <span class="font-bold text-casa-terra">20% — Passear e aproveitar juntos</span>
-                      <span id="alloc-20" class="font-extrabold text-casa-cream tabular-nums">R$ 0,00/mês</span>
-                    </div>
-                    <div class="text-xs text-casa-muted">Um lazer em família sem peso na consciência</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- ABA 4: CONVERSAR COM IA                                   -->
-        <!-- ========================================================= -->
-        <section id="tab-consultor" class="tab-section hidden animate-in">
-          <div class="rounded-2xl bg-casa-card border border-casa-border flex flex-col h-[calc(100vh-12rem)] md:h-[calc(100vh-8rem)] overflow-hidden shadow-xl">
-            <div class="px-5 py-4 border-b border-casa-border bg-casa-card flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-casa-terra to-casa-ochre flex items-center justify-center text-casa-bg font-extrabold">
-                  ✦
-                </div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <h2 class="text-base font-extrabold text-casa-cream">Conselheiro Casa em Dia</h2>
-                    <span class="w-2.5 h-2.5 rounded-full bg-casa-green"></span>
-                  </div>
-                  <p class="text-xs text-casa-muted">Tira dúvidas em linguagem simples e atualiza contas pra você</p>
-                </div>
-              </div>
-              <button id="btn-clear-chat" type="button" class="text-xs font-semibold text-casa-muted hover:text-casa-cream px-3 py-1.5 rounded-lg hover:bg-casa-elevated transition">
-                Nova conversa
+              <button type="button" data-chat-prompt="Quanto sobra livre para cada morador da nossa casa neste mês?" class="chat-chip px-3 py-1.5 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">
+                Quanto sobra pra cada um?
+              </button>
+              <button type="button" data-chat-prompt="Compare nossos meses cadastrados e diga como estamos indo" class="chat-chip px-3 py-1.5 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">
+                Comparar nossos meses
               </button>
             </div>
 
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
-
-            <div class="px-4 py-2.5 border-t border-casa-border bg-casa-bg/60 flex gap-2 overflow-x-auto">
-              <button type="button" class="chat-chip shrink-0 px-3.5 py-2 rounded-full bg-casa-card hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">
-                Como estão as contas da nossa casa hoje?
-              </button>
-              <button type="button" class="chat-chip shrink-0 px-3.5 py-2 rounded-full bg-casa-card hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">
-                Dá pra comprar algo de R$ 65 só na minha parte?
-              </button>
-              <button type="button" class="chat-chip shrink-0 px-3.5 py-2 rounded-full bg-casa-card hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition">
-                A conta de luz veio R$ 268,50, pode atualizar?
-              </button>
+            <div id="chat-messages" class="h-80 sm:h-96 overflow-y-auto p-3.5 rounded-xl bg-casa-bg border border-casa-border space-y-3">
+              <div class="p-3.5 rounded-2xl bg-casa-card border border-casa-border text-sm text-casa-cream max-w-xl">
+                Olá! Você pode me perguntar qualquer coisa sobre o mês ou digitar várias contas e salários de uma vez só — por exemplo:
+                <em class="text-casa-ochre block mt-1">"Meu salário é 2100, da mãe é 2000. Aluguel 2300, luz 300 dia 10, dentista da mãe 140"</em>
+                Eu organizo tudo e já te levo de volta para a tela da Casa pronta!
+              </div>
             </div>
 
-            <form id="chat-form" class="p-3.5 sm:p-4 border-t border-casa-border bg-casa-card flex items-center gap-2.5">
-              <input
-                id="chat-input"
-                type="text"
-                autocomplete="off"
-                placeholder="Pergunte com suas palavras (ex: quanto sobra pra cada um?)..."
-                class="flex-1 rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3.5 text-base text-casa-cream placeholder-casa-muted/60 outline-none transition"
-              />
-              <button type="submit" id="chat-send-btn" class="px-5 py-3.5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-white font-bold text-sm transition active:scale-95 flex items-center justify-center shrink-0">
+            <form id="form-chat" class="flex gap-2">
+              <input id="chat-input" type="text" required placeholder="Escreva suas entradas e contas de uma vez ou tire uma dúvida..." class="flex-1 px-4 py-3 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-terra" />
+              <button id="btn-send-chat" type="submit" class="px-5 py-3 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-sm font-extrabold text-white shrink-0 transition">
                 Enviar
               </button>
             </form>
@@ -724,1408 +633,913 @@
         </section>
 
       </main>
+
+      <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-casa-card/95 backdrop-blur-lg border-t border-casa-border grid grid-cols-5 px-1 py-1.5">
+        <button data-tab="casa" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <span>🏠</span>
+          <span>Casa</span>
+        </button>
+        <button data-tab="comparar" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <span>📊</span>
+          <span>Meses</span>
+        </button>
+        <button data-tab="comprar" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <span>🛍️</span>
+          <span>Comprar?</span>
+        </button>
+        <button data-tab="futuro" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <span>🌱</span>
+          <span>Futuro</span>
+        </button>
+        <button data-tab="consultor" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <span>💬</span>
+          <span>Ajudante</span>
+        </button>
+      </nav>
     </div>
   </div>
 
-  <!-- BARRA INFERIOR MOBILE -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-casa-card/95 backdrop-blur-lg border-t border-casa-border px-2 py-2 flex items-center justify-around">
-    <button data-tab="painel" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      <span>Casa</span>
-    </button>
-    <button data-tab="comprar" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-      <span>Cabe?</span>
-    </button>
-    <button data-tab="futuro" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-      <span>Futuro</span>
-    </button>
-    <button data-tab="consultor" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-      <span>Conversar</span>
-    </button>
-  </nav>
-
-  <!-- MODAL: NOVA CONTA OU ENTRADA COM AUTOCOMPLETE E ATALHOS -->
-  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-casa-card border border-casa-border p-6 space-y-5 shadow-2xl animate-in max-h-[92vh] overflow-y-auto">
+  <!-- MODAL DE GERENCIAMENTO DINÂMICO DE MORADORES DA CASA -->
+  <div id="members-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-casa-card border border-casa-border p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-casa-cream">Nova Conta ou Entrada</h3>
-        <button id="btn-close-modal" type="button" class="p-2 rounded-xl text-casa-muted hover:text-casa-cream hover:bg-casa-elevated transition">
-          ✕
-        </button>
+        <div>
+          <h3 class="text-lg font-extrabold text-casa-cream">Moradores da Casa</h3>
+          <p class="text-xs text-casa-muted">Adicione ou remova quem participa das contas da família</p>
+        </div>
+        <button id="btn-close-members-modal" type="button" class="p-2 rounded-xl text-casa-muted hover:text-casa-cream">✕</button>
       </div>
 
-      <form id="new-item-form" class="space-y-4">
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-casa-bg border border-casa-border">
-          <button type="button" data-type="expense" class="modal-type-btn py-2.5 rounded-lg text-sm font-bold transition">Conta a Pagar</button>
-          <button type="button" data-type="income" class="modal-type-btn py-2.5 rounded-lg text-sm font-bold transition">Entrada de Dinheiro</button>
-        </div>
+      <div id="modal-members-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
 
-        <!-- Atalhos rápidos dentro do modal -->
-        <div>
-          <span class="block text-xs font-bold text-casa-muted mb-2">Toque para preencher rápido:</span>
-          <div id="modal-shortcuts" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div>
-          <label for="new-label" class="block text-sm font-bold text-casa-cream mb-1.5">Nome</label>
-          <input id="new-label" list="account-suggestions" required type="text" placeholder="Ex: Conta de Luz, Mercado, Meu Salário..." class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3 text-base text-casa-cream outline-none" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="new-amount" class="block text-sm font-bold text-casa-cream mb-1.5">Valor (R$)</label>
-            <input id="new-amount" required type="text" inputmode="decimal" placeholder="0,00" class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3 text-base font-extrabold text-casa-cream tabular-nums outline-none" />
-          </div>
-          <div id="modal-category-wrap">
-            <label for="new-category" class="block text-sm font-bold text-casa-cream mb-1.5">Onde entra essa conta?</label>
-            <select id="new-category" class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-3 py-3 text-sm font-semibold text-casa-cream outline-none">
-              <option value="Moradia, Educação & Essenciais">Casa, Comida & Contas Fixas</option>
-              <option value="Saúde, Rotina & Assinaturas">Saúde & Cuidados</option>
-              <option value="Compras & Parcelamentos">Compras & Parcelas</option>
-            </select>
-          </div>
-          <div id="modal-income-type-wrap" class="hidden">
-            <label for="new-income-kind" class="block text-sm font-bold text-casa-cream mb-1.5">Tipo de entrada</label>
-            <select id="new-income-kind" class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-3 py-3 text-sm font-semibold text-casa-cream outline-none">
-              <option value="USER_CASH">Minha renda em dinheiro</option>
-              <option value="MOTHER_CASH">Renda da outra pessoa</option>
-              <option value="VA">Vale Alimentação (VA)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="modal-scope-wrap" class="space-y-3">
-          <div>
-            <label for="new-scope" class="block text-sm font-bold text-casa-cream mb-1.5">Como dividir?</label>
-            <select id="new-scope" class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-3 py-3 text-sm font-semibold text-casa-cream outline-none">
-              <option value="unificado">Conta da casa (divide meio a meio)</option>
-              <option value="minha_parte">Descontar só da minha parte</option>
-            </select>
-          </div>
-          <label class="inline-flex items-center gap-2.5 text-sm text-casa-muted cursor-pointer">
-            <input id="new-exclude-proj" type="checkbox" class="w-4 h-4 accent-[#D9A04E]" />
-            <span>É uma parcela que vai acabar logo (incluir no teste de alívio)</span>
-          </label>
-        </div>
-
-        <div>
-          <label for="new-note" class="block text-sm font-bold text-casa-cream mb-1.5">Lembrete (opcional)</label>
-          <input id="new-note" type="text" placeholder="Ex: Vence dia 10, Parcela 2 de 4..." class="w-full rounded-xl bg-casa-bg border border-casa-border focus:border-casa-terra px-4 py-3 text-base text-casa-cream outline-none" />
-        </div>
-
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-white font-bold text-base transition active:scale-[0.99]">
-          Salvar na Casa em Dia
+      <form id="form-add-member" class="flex gap-2 pt-2 border-t border-casa-border">
+        <input id="new-member-name" type="text" required maxlength="100" placeholder="Nome do morador (ex: Mãe Leda)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-casa-bg border border-casa-border text-sm text-casa-cream focus:outline-none focus:border-casa-ochre" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-casa-terra hover:bg-casa-terraHover text-sm font-extrabold text-white">
+          + Adicionar
         </button>
       </form>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 px-4 py-3 rounded-xl bg-casa-elevated border border-casa-ochre text-sm font-semibold text-casa-cream shadow-xl"></div>
 
   <script>
-    const BUDGET_PERIOD = '2026-11';
-
-    const state = {
-      yearMonth: BUDGET_PERIOD,
-      displayName: 'Você',
-      partnerName: 'Mãe',
-      activeTab: 'painel',
-      projectWithout3Installments: false,
-      buyScope: 'minha_parte',
-      modalType: 'expense',
-      editingId: null,
-      loading: true,
-      incomes: [],
-      expenses: [],
-      serverTotals: null,
-      serverFoodVoucher: null,
-      serverSplit: null,
-      serverProjection: null,
-      history: { canUndo: false, canRedo: false, undoLabel: '', redoLabel: '' }
-    };
-
-    const EXPENSE_GROUPS = [
-      { key: 'Moradia, Educação & Essenciais', friendlyTitle: 'Casa, Comida & Contas Fixas' },
-      { key: 'Saúde, Rotina & Assinaturas', friendlyTitle: 'Saúde & Cuidados do Dia a Dia' },
-      { key: 'Compras & Parcelamentos', friendlyTitle: 'Compras & Parcelas' }
-    ];
-
-    const EXPENSE_SHORTCUTS = [
-      { label: 'Aluguel', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Mercado / Comida', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Conta de Luz', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Conta de Água', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Internet / Wi-Fi', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Gás de Cozinha', cat: 'Moradia, Educação & Essenciais' },
-      { label: 'Farmácia / Remédios', cat: 'Saúde, Rotina & Assinaturas' },
-      { label: 'Parcela do Cartão', cat: 'Compras & Parcelamentos' }
-    ];
-
-    const INCOME_SHORTCUTS = [
-      { label: 'Meu Salário', kind: 'USER_CASH' },
-      { label: 'Salário da Mãe', kind: 'MOTHER_CASH' },
-      { label: 'Vale Alimentação', kind: 'VA' },
-      { label: 'Renda Extra', kind: 'USER_CASH' }
-    ];
-
-    let buySimTimer = null;
-    let buySimReqSeq = 0;
-    let futureSimTimer = null;
-    let futureSimReqSeq = 0;
-
     const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-    function formatBRL(val) {
-      return brl.format(Number(val) || 0);
+    function getInitialYearMonth() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('month');
+      if (fromUrl && /^\d{4}-\d{2}$/.test(fromUrl)) return fromUrl;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
     }
 
-    function parseBRLInput(str) {
-      if (typeof str === 'number') return str;
-      if (!str) return 0;
-      const cleaned = String(str).replace(/[^\d,.-]/g, '').trim();
-      if (cleaned.includes(',') && cleaned.includes('.')) {
-        return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
-      }
-      if (cleaned.includes(',')) {
-        return parseFloat(cleaned.replace(',', '.')) || 0;
-      }
-      return parseFloat(cleaned) || 0;
+    let currentYearMonth = getInitialYearMonth();
+    let currentBudget = null;
+    let activeTab = 'casa';
+
+    function formatMonthTitle(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const date = new Date(y, m - 1, 1);
+      return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     }
 
-    function roundCents(val) {
-      return Math.round((Number(val) || 0) * 100) / 100;
+    function shiftYearMonth(ym, deltaMonths) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + deltaMonths, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
     }
 
-    function inferCategoryEnum(groupLabel, description = '') {
-      if (/comida|mercado|alimenta|feira|padaria|açougue|supermercado/i.test(description)) {
-        return 'ALIMENTACAO';
-      }
-      if (/farm[aá]cia|rem[eé]dio|dentista|m[eé]dico|academia|barbeiro|sa[uú]de/i.test(description)) {
-        return 'SAUDE_ROTINA';
-      }
-      if (/parcela|cart[aã]o|roupa|presente|shampoo|loja/i.test(description) && groupLabel === 'Compras & Parcelamentos') {
-        return 'COMPRAS_PARCELAMENTOS';
-      }
-      if (groupLabel === 'Saúde, Rotina & Assinaturas') return 'SAUDE_ROTINA';
-      if (groupLabel === 'Compras & Parcelamentos') return 'COMPRAS_PARCELAMENTOS';
-      return 'MORADIA_ESSENCIAIS';
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function mapScopeUiToEnum(scopeUi) {
-      return scopeUi === 'minha_parte' ? 'USER_SHARE' : 'UNIFIED';
-    }
-
-    function mapIncomeFromApi(dto) {
-      return {
-        id: dto.id,
-        label: dto.description,
-        amount: Number(dto.amount),
-        originalAmount: dto.originalAmount != null ? Number(dto.originalAmount) : null,
-        receiptDay: dto.receiptDay,
-        type: dto.type,
-        ownerEnum: dto.owner,
-        owner: dto.type === 'FOOD_VOUCHER' ? 'va' : (dto.owner === 'USER' ? 'eu' : 'mae'),
-        checked: Boolean(dto.received),
-        note: dto.note || '',
-        removable: true
-      };
-    }
-
-    function mapExpenseFromApi(dto) {
-      return {
-        id: dto.id,
-        label: dto.description,
-        amount: Number(dto.amount),
-        categoryEnum: dto.category,
-        category: dto.groupLabel,
-        scopeEnum: dto.scope,
-        scope: dto.scope === 'USER_SHARE' ? 'minha_parte' : 'unificado',
-        checked: Boolean(dto.paid),
-        simulavel: Boolean(dto.excludeInProjection),
-        note: dto.note || '',
-        highlightEdit: String(dto.description || '').toLowerCase().includes('luz'),
-        removable: true
-      };
-    }
-
-    async function apiRequest(url, options = {}) {
-      const headers = {
-        Accept: 'application/json',
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(options.headers || {})
-      };
-      const response = await fetch(url, {
-        credentials: 'same-origin',
-        ...options,
-        headers
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options
       });
-      if (response.status === 401) {
-        window.location.assign('/login');
-        throw new Error('Sua sessão expirou. Entre novamente.');
+      if (res.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Sessão expirada');
       }
-      if (response.status === 403) {
-        window.location.assign('/union-terms');
-        throw new Error('Confirme o combinado de união antes de continuar.');
+      if (res.status === 403) {
+        window.location.href = '/union-terms';
+        throw new Error('Aceite do termo pendente');
       }
-      if (!response.ok) {
-        let errMsg = `Erro (${response.status})`;
-        try {
-          const errJson = await response.json();
-          if (errJson && errJson.message) errMsg = errJson.message;
-        } catch (_) {}
-        throw new Error(errMsg);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || 'Não foi possível concluir essa ação agora.');
       }
-      return response.json();
+      return data;
     }
 
-    function applyBudgetResponse(data) {
-      state.yearMonth = data.yearMonth || BUDGET_PERIOD;
-      state.displayName = data.displayName || 'Você';
-      state.partnerName = data.partnerName || 'Mãe';
-      state.incomes = (data.incomes || []).map(mapIncomeFromApi);
-      state.expenses = (data.expenses || []).map(mapExpenseFromApi);
-      state.serverTotals = data.totals;
-      state.serverFoodVoucher = data.foodVoucher;
-      state.serverSplit = data.split;
-      state.serverProjection = data.projection;
-      state.history = data.history || { canUndo: false, canRedo: false, undoLabel: '', redoLabel: '' };
-      state.loading = false;
-    }
-
-    function applyMutationSummary(data) {
-      state.yearMonth = data.yearMonth || state.yearMonth;
-      state.serverTotals = data.totals;
-      state.serverFoodVoucher = data.foodVoucher;
-      state.serverSplit = data.split;
-      state.serverProjection = data.projection;
-      if (data.history) {
-        state.history = data.history;
-      }
-
-      if (data.expense) {
-        const mapped = mapExpenseFromApi(data.expense);
-        const idx = state.expenses.findIndex(e => e.id === mapped.id);
-        if (idx >= 0) state.expenses[idx] = mapped;
-        else state.expenses.push(mapped);
-      }
-
-      if (data.income) {
-        const mapped = mapIncomeFromApi(data.income);
-        const idx = state.incomes.findIndex(i => i.id === mapped.id);
-        if (idx >= 0) state.incomes[idx] = mapped;
-        else state.incomes.push(mapped);
+    function switchTab(tabName) {
+      const normalized = tabName === 'painel' ? 'casa' : tabName;
+      activeTab = normalized;
+      document.querySelectorAll('.tab-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${normalized}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === normalized;
+        btn.classList.toggle('bg-casa-terra', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('text-casa-muted', !isCurrent);
+      });
+      if (normalized === 'comparar') {
+        loadComparison();
       }
     }
 
-    async function loadBudgetFromServer(options = { initChat: true }) {
-      try {
-        const data = await apiRequest(`/api/budget/${BUDGET_PERIOD}`);
-        applyBudgetResponse(data);
-        renderAll();
-        if (options.initChat) {
-          initChatWelcome();
+    async function loadBudget(ym = currentYearMonth) {
+      currentYearMonth = ym;
+      document.getElementById('month-picker').value = ym;
+      document.getElementById('current-month-label').textContent = formatMonthTitle(ym);
+      const data = await apiFetch(`/api/budget/${ym}`);
+      renderBudget(data);
+    }
+
+    function renderBudget(data) {
+      currentBudget = data;
+      const useProjection = document.getElementById('toggle-projection').checked;
+
+      const membersNames = (data.members || []).map((m) => m.name).join(' • ') || data.displayName;
+      document.getElementById('sidebar-family-names').textContent = `${membersNames} • ${data.yearMonth}`;
+      document.getElementById('mobile-family-names').textContent = `${membersNames} • ${data.yearMonth}`;
+      document.getElementById('sidebar-mode-badge').textContent = data.splitModeLabel || 'Caixa Único';
+
+      const freeVal = useProjection ? data.projection.projectedFreeBalance : data.totals.freeBalance;
+      const expVal = useProjection ? data.projection.projectedExpenses : data.totals.totalExpenses;
+
+      document.getElementById('sidebar-free-balance').textContent = brl.format(freeVal);
+      document.getElementById('kpi-free-balance').textContent = brl.format(freeVal);
+      document.getElementById('kpi-free-balance').className =
+        `text-3xl sm:text-4xl font-extrabold tabular-nums mt-1 ${freeVal < 0 ? 'text-casa-terra' : 'text-casa-green'}`;
+      document.getElementById('kpi-total-income').textContent = brl.format(data.totals.totalIncome);
+      document.getElementById('kpi-total-expenses').textContent = brl.format(expVal);
+      document.getElementById('kpi-commitment').textContent = `${data.totals.commitmentPercentage}% da renda comprometida`;
+
+      if (data.foodVoucher && data.foodVoucher.voucherIncome > 0) {
+        document.getElementById('kpi-va-badge').textContent =
+          `Inclui ${brl.format(data.foodVoucher.voucherIncome)} de VA`;
+      } else {
+        document.getElementById('kpi-va-badge').textContent = '';
+      }
+
+      // Modo de Divisão Ativo
+      document.getElementById('split-mode-explanation').textContent = data.splitModeDescription || '';
+      document.querySelectorAll('.split-mode-btn').forEach((btn) => {
+        const selected = btn.dataset.mode === data.splitMode;
+        btn.className = `split-mode-btn text-left p-3.5 rounded-xl border transition-all ${
+          selected
+            ? 'bg-casa-terra/15 border-casa-terra shadow-sm'
+            : 'bg-casa-bg border-casa-border hover:bg-casa-elevated'
+        }`;
+        const dot = btn.querySelector('.mode-dot');
+        if (dot) {
+          dot.className = `mode-dot w-3.5 h-3.5 rounded-full ${
+            selected ? 'bg-casa-terra border-2 border-casa-cream' : 'border border-casa-muted'
+          }`;
         }
-      } catch (err) {
-        state.loading = false;
-        showToast(err.message, 'info');
+      });
+
+      // Resumo Individual Dinâmico dos Moradores
+      const shares = useProjection && data.projection.projectedMemberShares?.length
+        ? data.projection.projectedMemberShares
+        : (data.memberShares || []);
+      const sharesGrid = document.getElementById('member-shares-grid');
+      sharesGrid.innerHTML = shares.map((s) => {
+        const positive = s.remainingBalance >= 0;
+        const details = data.splitMode === 'SO_CONTAS_DA_CASA'
+          ? `
+            <div class="mt-2.5 pt-2.5 border-t border-casa-border text-xs space-y-1 text-casa-muted">
+              <div class="flex justify-between"><span>Suas entradas:</span><strong class="text-casa-cream tabular-nums">${brl.format(s.ownIncome)}</strong></div>
+              <div class="flex justify-between"><span>Parte Da Casa:</span><span class="tabular-nums">- ${brl.format(s.houseExpenseShare)}</span></div>
+              <div class="flex justify-between"><span>Contas só suas:</span><span class="tabular-nums">- ${brl.format(s.personalExpenses)}</span></div>
+            </div>`
+          : `
+            <div class="mt-2.5 pt-2.5 border-t border-casa-border text-xs space-y-1 text-casa-muted">
+              <div class="flex justify-between"><span>Divisão igual:</span><strong class="text-casa-ochre tabular-nums">${s.sharePercentage}% do saldo livre</strong></div>
+              <div class="flex justify-between"><span>Entrou no nome:</span><span class="tabular-nums">${brl.format(s.ownIncome)}</span></div>
+            </div>`;
+        return `
+          <div class="p-4 rounded-2xl bg-casa-card border border-casa-border">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-casa-cream">👤 ${escapeHtml(s.memberName)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-casa-bg border border-casa-border text-casa-muted">Livre</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums ${positive ? 'text-casa-green' : 'text-casa-terra'}">
+              ${brl.format(s.remainingBalance)}
+            </div>
+            ${details}
+          </div>
+        `;
+      }).join('');
+
+      // Seletores dinâmicos de moradores ("Da Casa" + moradores cadastrados)
+      populateMemberSelects(data.members || []);
+      renderMembersModalList(data.members || []);
+
+      // Histórico Desfazer / Refazer
+      syncHistoryButtons(data.history);
+
+      // Listas de Entradas e Contas
+      renderIncomesList(data.incomes || []);
+      renderExpensesList(data.expenses || []);
+    }
+
+    function populateMemberSelects(members) {
+      const incomeSel = document.getElementById('income-member');
+      const expenseSel = document.getElementById('expense-member');
+      const prevIncomeVal = incomeSel.value;
+      const prevExpenseVal = expenseSel.value;
+
+      const memberOptions = members
+        .map((m) => `<option value="${escapeHtml(m.id)}">👤 ${escapeHtml(m.name)}</option>`)
+        .join('');
+
+      incomeSel.innerHTML = memberOptions + `<option value="HOUSE">🏠 Da Casa (compartilhado)</option>`;
+      expenseSel.innerHTML = `<option value="HOUSE">🏠 Da Casa (dividida)</option>` + memberOptions;
+
+      if (prevIncomeVal && [...incomeSel.options].some((o) => o.value === prevIncomeVal)) {
+        incomeSel.value = prevIncomeVal;
+      }
+      if (prevExpenseVal && [...expenseSel.options].some((o) => o.value === prevExpenseVal)) {
+        expenseSel.value = prevExpenseVal;
       }
     }
 
-    function computeTotals(ignoreSimulaveis = state.projectWithout3Installments) {
-      const totalIncome = Number(state.serverTotals?.totalIncome || 0);
-      const vaIncome = Number(state.serverTotals?.foodVoucherIncome || 0);
-      const cashIncome = Number(state.serverTotals?.cashIncome || 0);
-      const simulaveisSum = Number(state.serverProjection?.excludedInstallmentsTotal || 0);
-      const halfGain = Number(state.serverProjection?.monthlyGainPerPerson || (simulaveisSum / 2));
-
-      const activeExpenses = state.expenses.filter(e => !(ignoreSimulaveis && e.simulavel));
-      const myPersonalExpenses = activeExpenses
-        .filter(e => e.scope === 'minha_parte')
-        .reduce((acc, item) => acc + item.amount, 0);
-
-      if (ignoreSimulaveis && state.serverProjection) {
-        const totalExpenses = Number(state.serverProjection.projectedExpenses || 0);
-        const freeBalanceTotal = Number(state.serverProjection.projectedFreeBalance || 0);
-        const myShare = Number(state.serverProjection.projectedUserShare || 0);
-        const momShare = Number(state.serverProjection.projectedMotherShare || 0);
-        const commitmentPct = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
-        return { totalIncome, vaIncome, cashIncome, myPersonalExpenses, totalExpenses, freeBalanceTotal, momShare, myShare, simulaveisSum, halfGain, commitmentPct };
+    function renderIncomesList(incomes) {
+      document.getElementById('incomes-count-badge').textContent = String(incomes.length);
+      const container = document.getElementById('incomes-list');
+      if (!incomes.length) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-casa-bg/60 border border-dashed border-casa-border text-center text-xs text-casa-muted">
+            Nenhuma entrada cadastrada neste mês ainda. Adicione os salários ou rendas acima!
+          </div>`;
+        return;
       }
 
-      const totalExpenses = Number(state.serverTotals?.totalExpenses || 0);
-      const freeBalanceTotal = Number(state.serverTotals?.freeBalance || 0);
-      const myShare = Number(state.serverSplit?.userShare || 0);
-      const momShare = Number(state.serverSplit?.motherShare || 0);
-      const commitmentPct = Number(state.serverTotals?.commitmentPercentage || 0);
-
-      return { totalIncome, vaIncome, cashIncome, myPersonalExpenses, totalExpenses, freeBalanceTotal, momShare, myShare, simulaveisSum, halfGain, commitmentPct };
+      container.innerHTML = incomes.map((inc) => `
+        <div class="p-3 rounded-xl bg-casa-bg border border-casa-border flex items-center justify-between gap-2.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <input type="checkbox" ${inc.received ? 'checked' : ''} onchange="toggleIncomeReceived('${inc.id}', this.checked)" title="Marcar se já caiu na conta" class="mt-1 w-4 h-4 accent-[#38A169] cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-casa-cream truncate">${escapeHtml(inc.description)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-casa-muted">
+                <span class="px-2 py-0.5 rounded-md bg-casa-card border border-casa-border text-casa-ochre font-semibold">
+                  ${inc.memberId ? '👤 ' + escapeHtml(inc.memberLabel) : '🏠 Da Casa'}
+                </span>
+                ${inc.receiptDay ? `<span>• Dia ${String(inc.receiptDay).padStart(2, '0')}</span>` : ''}
+                ${inc.type === 'FOOD_VOUCHER' ? '<span class="text-casa-green font-semibold">• Vale Alimentação</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="promptEditIncomeAmount('${inc.id}', '${escapeHtml(inc.description)}', ${inc.amount})" class="text-sm font-extrabold text-casa-green hover:underline tabular-nums" title="Clique para ajustar valor">
+              ${brl.format(inc.amount)}
+            </button>
+            <button type="button" onclick="removeIncome('${inc.id}')" class="p-1.5 rounded-lg text-casa-muted hover:text-casa-terra" title="Remover entrada">
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = type === 'success'
-        ? 'bg-casa-card border-casa-green text-casa-cream'
-        : 'bg-casa-card border-casa-ochre text-casa-cream';
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-sm font-semibold flex items-center gap-2.5 animate-in ${colors}`;
-      toast.innerHTML = `
-        <span class="w-2.5 h-2.5 rounded-full ${type === 'success' ? 'bg-casa-green' : 'bg-casa-ochre'}"></span>
-        <span>${escapeHtml(message)}</span>
-      `;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 3000);
-    }
-
-    // =========================================================================
-    // OPERAÇÕES REST + DESFAZER / REFAZER (LISTA DUPLAMENTE ENCADEADA)
-    // =========================================================================
-    async function patchExpenseOnServer(id, payload, successMessage = null) {
-      try {
-        const data = await apiRequest(`/api/expenses/${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify(payload)
-        });
-        applyMutationSummary(data);
-        renderAll();
-        if (successMessage) showToast(successMessage);
-        return data;
-      } catch (err) {
-        showToast(err.message, 'info');
-        throw err;
+    function renderExpensesList(expenses) {
+      document.getElementById('expenses-count-badge').textContent = String(expenses.length);
+      const container = document.getElementById('expenses-list');
+      if (!expenses.length) {
+        container.innerHTML = `
+          <div class="p-5 rounded-xl bg-casa-bg/60 border border-dashed border-casa-border text-center space-y-2">
+            <div class="text-sm font-bold text-casa-cream">Este mês ainda está sem contas lançadas</div>
+            <p class="text-xs text-casa-muted">
+              Adicione acima usando os atalhos, clique em <strong>"Copiar contas fixas do mês passado"</strong> no topo ou envie tudo por texto no <strong>Ajudante IA</strong>!
+            </p>
+          </div>`;
+        return;
       }
+
+      container.innerHTML = expenses.map((exp) => `
+        <div class="p-3 rounded-xl bg-casa-bg border border-casa-border flex items-center justify-between gap-2.5 ${exp.paid ? 'opacity-70' : ''}">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <input type="checkbox" ${exp.paid ? 'checked' : ''} onchange="toggleExpensePaid('${exp.id}', this.checked)" title="Marcar conta como paga" class="mt-1 w-4 h-4 accent-[#38A169] cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-bold ${exp.paid ? 'line-through text-casa-muted' : 'text-casa-cream'} truncate">
+                ${escapeHtml(exp.description)}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-casa-muted">
+                ${exp.dueDay ? `<span class="px-2 py-0.5 rounded-md bg-casa-terra/20 border border-casa-terra/50 text-casa-cream font-bold">📅 Dia ${String(exp.dueDay).padStart(2, '0')}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md bg-casa-card border border-casa-border font-semibold ${exp.memberId ? 'text-casa-ochre' : 'text-casa-cream'}">
+                  ${exp.memberId ? '👤 ' + escapeHtml(exp.memberLabel) : '🏠 Da Casa'}
+                </span>
+                ${exp.recurring ? '<span class="text-casa-green">• Fixa</span>' : '<span class="text-casa-ochre">• Pontual</span>'}
+                <span>• ${escapeHtml(exp.groupLabel)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="promptEditExpenseAmount('${exp.id}', '${escapeHtml(exp.description)}', ${exp.amount})" class="text-sm font-extrabold text-casa-cream hover:text-casa-ochre hover:underline tabular-nums" title="Clique para editar centavos/valor">
+              ${brl.format(exp.amount)}
+            </button>
+            <button type="button" onclick="removeExpense('${exp.id}')" class="p-1.5 rounded-lg text-casa-muted hover:text-casa-terra" title="Remover conta">
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    async function patchIncomeOnServer(id, payload, successMessage = null) {
-      try {
-        const data = await apiRequest(`/api/incomes/${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify(payload)
-        });
-        applyMutationSummary(data);
-        renderAll();
-        if (successMessage) showToast(successMessage);
-        return data;
-      } catch (err) {
-        showToast(err.message, 'info');
-        throw err;
-      }
-    }
-
-    async function createExpenseOnServer({ description, amount, categoryLabel, scopeUi, excludeInProjection = false, note = '' }) {
-      try {
-        const payload = {
-          yearMonth: state.yearMonth,
-          description,
-          amount: roundCents(amount),
-          category: inferCategoryEnum(categoryLabel, description),
-          scope: mapScopeUiToEnum(scopeUi),
-          paid: false,
-          excludeInProjection: Boolean(excludeInProjection),
-          note
-        };
-        const data = await apiRequest('/api/expenses', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        applyMutationSummary(data);
-        renderAll();
-        return data;
-      } catch (err) {
-        showToast(err.message, 'info');
-        throw err;
-      }
-    }
-
-    async function createIncomeOnServer({ description, amount, kind = 'USER_CASH', note = '' }) {
-      const isVa = kind === 'VA' || /vale alimenta|va\b/i.test(description);
-      const isPartner = kind === 'MOTHER_CASH' || /m[aã]e|espos|marido|parceir/i.test(description);
-      try {
-        const payload = {
-          yearMonth: state.yearMonth,
-          description,
-          amount: roundCents(amount),
-          type: isVa ? 'FOOD_VOUCHER' : 'CASH',
-          owner: isVa ? 'BENEFIT' : (isPartner ? 'MOTHER' : 'USER'),
-          received: false,
-          note
-        };
-        const data = await apiRequest('/api/incomes', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        applyMutationSummary(data);
-        renderAll();
-        return data;
-      } catch (err) {
-        showToast(err.message, 'info');
-        throw err;
-      }
-    }
-
-    async function deleteItemOnServer(type, item) {
-      const endpoint = type === 'income'
-        ? `/api/incomes/${encodeURIComponent(item.id)}`
-        : `/api/expenses/${encodeURIComponent(item.id)}`;
-      try {
-        const data = await apiRequest(endpoint, { method: 'DELETE' });
-        applyBudgetResponse(data);
-        renderAll();
-        showToast(`"${item.label}" removido (você pode clicar em Desfazer se quiser voltar)`, 'info');
-      } catch (err) {
-        showToast(err.message, 'info');
-      }
+    function syncHistoryButtons(history) {
+      const canUndo = Boolean(history && history.canUndo);
+      const canRedo = Boolean(history && history.canRedo);
+      document.getElementById('btn-undo').disabled = !canUndo;
+      document.getElementById('btn-redo').disabled = !canRedo;
+      document.getElementById('mobile-btn-undo').disabled = !canUndo;
+      document.getElementById('mobile-btn-redo').disabled = !canRedo;
+      document.getElementById('history-hint').textContent =
+        canUndo && history.undoLabel ? history.undoLabel : '';
     }
 
     async function performUndo() {
-      if (!state.history?.canUndo) return;
-      const label = state.history.undoLabel || 'Última alteração desfeita';
       try {
-        const data = await apiRequest(`/api/history/undo?yearMonth=${encodeURIComponent(state.yearMonth)}`, {
-          method: 'POST'
-        });
-        applyBudgetResponse(data);
-        renderAll();
-        showToast(`Desfeito: ${label}`);
+        const data = await apiFetch(`/api/history/undo?yearMonth=${currentYearMonth}`, { method: 'POST' });
+        currentYearMonth = data.yearMonth;
+        document.getElementById('month-picker').value = currentYearMonth;
+        document.getElementById('current-month-label').textContent = formatMonthTitle(currentYearMonth);
+        renderBudget(data);
+        document.getElementById('batch-created-banner').classList.add('hidden');
+        showToast('Última alteração desfeita.');
       } catch (err) {
-        showToast(err.message, 'info');
+        showToast(err.message);
       }
     }
 
     async function performRedo() {
-      if (!state.history?.canRedo) return;
-      const label = state.history.redoLabel || 'Alteração refeita';
       try {
-        const data = await apiRequest(`/api/history/redo?yearMonth=${encodeURIComponent(state.yearMonth)}`, {
-          method: 'POST'
-        });
-        applyBudgetResponse(data);
-        renderAll();
-        showToast(`Refeito: ${label}`);
+        const data = await apiFetch(`/api/history/redo?yearMonth=${currentYearMonth}`, { method: 'POST' });
+        currentYearMonth = data.yearMonth;
+        document.getElementById('month-picker').value = currentYearMonth;
+        document.getElementById('current-month-label').textContent = formatMonthTitle(currentYearMonth);
+        renderBudget(data);
+        showToast('Alteração refeita.');
       } catch (err) {
-        showToast(err.message, 'info');
+        showToast(err.message);
       }
     }
 
-    // =========================================================================
-    // NAVEGAÇÃO E RENDERIZAÇÃO
-    // =========================================================================
-    function setActiveTab(tabName) {
-      state.activeTab = tabName;
-      document.querySelectorAll('.tab-section').forEach(sec => {
-        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-bold bg-casa-terra/20 text-casa-cream border border-casa-terra/45 transition-all'
-          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-casa-muted hover:text-casa-cream hover:bg-casa-elevated border border-transparent transition-all';
-      });
-
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold text-casa-terra bg-casa-terra/15 transition'
-          : 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-casa-muted transition';
-      });
-
-      if (tabName === 'comprar') updateBuySimulator(true);
-      if (tabName === 'futuro') updateFutureSimulator(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderHistoryButtons() {
-      const canUndo = Boolean(state.history?.canUndo);
-      const canRedo = Boolean(state.history?.canRedo);
-      const undoBtn = document.getElementById('btn-undo');
-      const redoBtn = document.getElementById('btn-redo');
-      const mobUndo = document.getElementById('mobile-btn-undo');
-      const mobRedo = document.getElementById('mobile-btn-redo');
-
-      undoBtn.disabled = !canUndo;
-      redoBtn.disabled = !canRedo;
-      mobUndo.disabled = !canUndo;
-      mobRedo.disabled = !canRedo;
-
-      undoBtn.title = state.history?.undoLabel || 'Nada para desfazer';
-      redoBtn.title = state.history?.redoLabel || 'Nada para refazer';
-      document.getElementById('history-hint').textContent = canUndo
-        ? state.history.undoLabel
-        : (canRedo ? state.history.redoLabel : '');
-    }
-
-    function renderAll() {
-      const totals = computeTotals();
-      const isEmptyHouse = !state.loading && state.incomes.length === 0 && state.expenses.length === 0;
-
-      // Identidade personalizada da família
-      const pairLabel = `${state.displayName} + ${state.partnerName}`;
-      document.getElementById('sidebar-family-names').textContent = `${pairLabel} • 11/26`;
-      document.getElementById('mobile-family-names').textContent = `${pairLabel}`;
-      document.getElementById('painel-subtitle').textContent = `Contas compartilhadas entre ${state.displayName} e ${state.partnerName}`;
-      document.getElementById('hero-my-name').textContent = state.displayName;
-      document.getElementById('hero-partner-name').textContent = state.partnerName;
-      document.getElementById('sidebar-my-label').textContent = `Livre para ${state.displayName}`;
-      document.getElementById('sidebar-partner-label').textContent = `Livre para ${state.partnerName}`;
-      document.getElementById('fut-partner-slider-label').textContent = `Renda de ${state.partnerName} no Futuro`;
-
-      document.getElementById('guided-empty-state').classList.toggle('hidden', !isEmptyHouse);
-
-      document.getElementById('kpi-income').textContent = formatBRL(totals.totalIncome);
-      document.getElementById('kpi-income-sub').textContent = `${formatBRL(totals.cashIncome)} em dinheiro + ${formatBRL(totals.vaIncome)} Vale Alimentação`;
-
-      document.getElementById('kpi-expenses').textContent = formatBRL(totals.totalExpenses);
-      document.getElementById('kpi-expenses-sub').textContent = `${totals.commitmentPct.toFixed(1).replace('.', ',')}% do que entra no mês`;
-
-      const balEl = document.getElementById('kpi-balance');
-      balEl.textContent = formatBRL(totals.freeBalanceTotal);
-      balEl.className = `text-2xl font-extrabold tabular-nums mt-2 ${totals.freeBalanceTotal >= 0 ? 'text-casa-green' : 'text-casa-terra'}`;
-      const freePct = Math.max(0, 100 - totals.commitmentPct);
-      document.getElementById('kpi-balance-sub').textContent = `${freePct.toFixed(1).replace('.', ',')}% livre no mês`;
-
-      document.getElementById('hero-my-share').textContent = formatBRL(totals.myShare);
-      document.getElementById('hero-mom-share').textContent = formatBRL(totals.momShare);
-      document.getElementById('sidebar-my-share').textContent = formatBRL(totals.myShare);
-      document.getElementById('sidebar-mom-share').textContent = formatBRL(totals.momShare);
-
-      const myNoteEl = document.getElementById('hero-my-note');
-      myNoteEl.textContent = totals.myPersonalExpenses > 0
-        ? `Já descontando ${formatBRL(totals.myPersonalExpenses)} de gastos só seus`
-        : 'Metade do que sobra no mês';
-
-      const projBadge = document.getElementById('projection-badge');
-      const myDiffEl = document.getElementById('hero-my-diff');
-      const momDiffEl = document.getElementById('hero-mom-diff');
-      const halfGain = totals.halfGain;
-
-      document.getElementById('projection-desc').innerHTML = totals.simulaveisSum > 0
-        ? `Quando essas parcelas acabarem, sobram <strong class="text-casa-ochre tabular-nums">${formatBRL(totals.simulaveisSum)}</strong> a mais por mês (+${formatBRL(halfGain)} pra cada um).`
-        : 'Marque "É uma parcela que vai acabar logo" ao criar uma compra parcelada para simular o alívio futuro.';
-
-      if (state.projectWithout3Installments && totals.simulaveisSum > 0) {
-        projBadge.classList.remove('hidden');
-        myDiffEl.classList.remove('hidden');
-        momDiffEl.classList.remove('hidden');
-        myDiffEl.textContent = `+${formatBRL(halfGain)}`;
-        momDiffEl.textContent = `+${formatBRL(halfGain)}`;
-      } else {
-        projBadge.classList.add('hidden');
-        myDiffEl.classList.add('hidden');
-        momDiffEl.classList.add('hidden');
+    // Ações de Entradas e Contas
+    window.toggleIncomeReceived = async (id, received) => {
+      try {
+        await apiFetch(`/api/incomes/${id}`, { method: 'PATCH', body: JSON.stringify({ received }) });
+        await loadBudget(currentYearMonth);
+      } catch (err) {
+        showToast(err.message);
       }
+    };
 
-      const paidCount = state.expenses.filter(e => e.checked).length;
-      document.getElementById('paid-progress-label').textContent = state.expenses.length > 0
-        ? `${paidCount} de ${state.expenses.length} contas marcadas como pagas`
-        : 'Nenhuma conta cadastrada ainda';
-
-      renderHistoryButtons();
-      renderLists();
-      updateBuySimulator(true);
-      updateFutureSimulator(true);
-    }
-
-    function renderLists() {
-      const container = document.getElementById('lists-container');
-      container.innerHTML = '';
-
-      if (state.incomes.length === 0 && state.expenses.length === 0) {
-        return;
+    window.promptEditIncomeAmount = async (id, desc, currentAmount) => {
+      const raw = prompt(`Novo valor para "${desc}" (R$):`, String(currentAmount));
+      if (raw === null) return;
+      const parsed = Number(raw.replace(',', '.'));
+      if (Number.isNaN(parsed) || parsed < 0) return showToast('Informe um valor válido.');
+      try {
+        await apiFetch(`/api/incomes/${id}`, { method: 'PATCH', body: JSON.stringify({ amount: parsed }) });
+        await loadBudget(currentYearMonth);
+        showToast('Entrada atualizada!');
+      } catch (err) {
+        showToast(err.message);
       }
+    };
 
-      const incTotal = state.incomes.reduce((a, b) => a + b.amount, 0);
-      const incReceived = state.incomes.filter(i => i.checked).reduce((a, b) => a + b.amount, 0);
-      container.appendChild(createGroupCard({
-        title: 'Dinheiro que Entra na Casa',
-        dotClass: 'bg-casa-green',
-        total: incTotal,
-        subtitle: `Já caiu: ${formatBRL(incReceived)}`,
-        items: state.incomes,
-        type: 'income',
-        emptyHint: 'Adicione os salários ou entradas da família.'
-      }));
-
-      EXPENSE_GROUPS.forEach(group => {
-        const items = state.expenses.filter(e => e.category === group.key);
-        if (items.length === 0) return;
-
-        const activeSum = items
-          .filter(e => !(state.projectWithout3Installments && e.simulavel))
-          .reduce((a, b) => a + b.amount, 0);
-        const paidSum = items.filter(e => e.checked).reduce((a, b) => a + b.amount, 0);
-
-        container.appendChild(createGroupCard({
-          title: group.friendlyTitle,
-          dotClass: group.key.includes('Compras') ? 'bg-casa-ochre' : 'bg-casa-terra',
-          total: activeSum,
-          subtitle: `Já pago: ${formatBRL(paidSum)}`,
-          items,
-          type: 'expense',
-          emptyHint: ''
-        }));
-      });
-    }
-
-    function createGroupCard({ title, dotClass, total, subtitle, items, type, emptyHint }) {
-      const card = document.createElement('div');
-      card.className = 'rounded-2xl bg-casa-card border border-casa-border overflow-hidden';
-
-      card.innerHTML = `
-        <div class="px-5 py-4 border-b border-casa-border bg-casa-elevated/60 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full ${dotClass} shrink-0"></span>
-            <h3 class="text-base font-extrabold text-casa-cream truncate">${escapeHtml(title)}</h3>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-base font-extrabold text-casa-cream tabular-nums">${formatBRL(total)}</div>
-            <div class="text-xs text-casa-muted tabular-nums">${escapeHtml(subtitle)}</div>
-          </div>
-        </div>
-        <div class="divide-y divide-casa-border/70" data-list-body></div>
-      `;
-
-      const body = card.querySelector('[data-list-body]');
-
-      if (items.length === 0 && emptyHint) {
-        const emptyEl = document.createElement('div');
-        emptyEl.className = 'px-5 py-4 text-sm text-casa-muted';
-        emptyEl.textContent = emptyHint;
-        body.appendChild(emptyEl);
-        return card;
+    window.removeIncome = async (id) => {
+      try {
+        const data = await apiFetch(`/api/incomes/${id}`, { method: 'DELETE' });
+        renderBudget(data);
+        showToast('Entrada removida (você pode Desfazer se precisar).');
+      } catch (err) {
+        showToast(err.message);
       }
+    };
 
-      items.forEach(item => {
-        const isSimulatedOut = type === 'expense' && state.projectWithout3Installments && item.simulavel;
-        const row = document.createElement('div');
-        row.className = `px-5 py-4 flex items-center justify-between gap-3 transition ${isSimulatedOut ? 'opacity-40 bg-casa-bg/50' : 'hover:bg-casa-elevated/40'}`;
+    window.toggleExpensePaid = async (id, paid) => {
+      try {
+        await apiFetch(`/api/expenses/${id}`, { method: 'PATCH', body: JSON.stringify({ paid }) });
+        await loadBudget(currentYearMonth);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-        const left = document.createElement('div');
-        left.className = 'flex items-start gap-3.5 min-w-0 flex-1';
+    window.promptEditExpenseAmount = async (id, desc, currentAmount) => {
+      const raw = prompt(`Editar valor em Reais e centavos para "${desc}":`, String(currentAmount));
+      if (raw === null) return;
+      const parsed = Number(raw.replace(',', '.'));
+      if (Number.isNaN(parsed) || parsed < 0) return showToast('Informe um valor válido.');
+      try {
+        await apiFetch(`/api/expenses/${id}`, { method: 'PATCH', body: JSON.stringify({ amount: parsed }) });
+        await loadBudget(currentYearMonth);
+        showToast('Valor da conta atualizado!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-        const checkboxBtn = document.createElement('button');
-        checkboxBtn.type = 'button';
-        checkboxBtn.setAttribute('aria-label', type === 'income' ? 'Marcar entrada recebida' : 'Marcar conta paga');
-        checkboxBtn.className = `mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
-          item.checked
-            ? 'bg-casa-green border-casa-green text-casa-bg'
-            : 'bg-casa-bg border-casa-border hover:border-casa-green'
-        }`;
-        checkboxBtn.innerHTML = item.checked
-          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
-          : '';
-        checkboxBtn.addEventListener('click', async () => {
-          checkboxBtn.disabled = true;
-          const nextChecked = !item.checked;
-          try {
-            if (type === 'income') {
-              await patchIncomeOnServer(item.id, { received: nextChecked });
-            } else {
-              await patchExpenseOnServer(item.id, { paid: nextChecked });
-            }
-          } finally {
-            checkboxBtn.disabled = false;
-          }
-        });
+    window.removeExpense = async (id) => {
+      try {
+        const data = await apiFetch(`/api/expenses/${id}`, { method: 'DELETE' });
+        renderBudget(data);
+        showToast('Conta removida (você pode Desfazer se precisar).');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-        const info = document.createElement('div');
-        info.className = 'min-w-0 flex-1';
+    // Comparar Meses
+    async function loadComparison() {
+      try {
+        const cmp = await apiFetch('/api/budget/comparison');
+        document.getElementById('cmp-months-count').textContent = String(cmp.monthsCount);
+        document.getElementById('cmp-avg-income').textContent = brl.format(cmp.averageIncome);
+        document.getElementById('cmp-avg-expenses').textContent = brl.format(cmp.averageExpenses);
+        document.getElementById('cmp-best-month').textContent = cmp.bestMonth ? formatMonthTitle(cmp.bestMonth) : '—';
 
-        let tagsHtml = '';
-        if (item.simulavel) {
-          tagsHtml += `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-casa-ochre/20 text-casa-ochre border border-casa-ochre/35 ml-2">Parcela que vai acabar</span>`;
-        }
-        if (item.scope === 'minha_parte') {
-          tagsHtml += `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-casa-terra/20 text-casa-cream border border-casa-terra/40 ml-2">Só sua parte</span>`;
+        const container = document.getElementById('comparison-months-container');
+        if (!cmp.months || !cmp.months.length) {
+          container.innerHTML = `
+            <div class="p-6 rounded-2xl bg-casa-card border border-casa-border text-center text-sm text-casa-muted">
+              Assim que vocês cadastrarem entradas ou contas em um ou mais meses, a evolução mês a mês aparecerá aqui!
+            </div>`;
+          return;
         }
 
-        info.innerHTML = `
-          <div class="text-base font-semibold ${item.checked || isSimulatedOut ? 'line-through text-casa-muted' : 'text-casa-cream'} flex items-center flex-wrap">
-            <span>${escapeHtml(item.label)}</span>
-            ${tagsHtml}
-          </div>
-          ${item.note ? `<div class="text-sm text-casa-muted mt-0.5">${escapeHtml(item.note)}</div>` : ''}
-        `;
+        const maxRef = Math.max(
+          1,
+          ...cmp.months.map((m) => Math.max(m.totalIncome, m.totalExpenses))
+        );
 
-        left.appendChild(checkboxBtn);
-        left.appendChild(info);
+        container.innerHTML = cmp.months.map((m) => {
+          const incPct = Math.min(100, Math.round((m.totalIncome / maxRef) * 100));
+          const paidPct = Math.min(100, Math.round((m.paidExpenses / maxRef) * 100));
+          const pendPct = Math.min(100, Math.round((m.pendingExpenses / maxRef) * 100));
+          const deltaHtml = m.balanceDeltaFromPrevious === null || m.balanceDeltaFromPrevious === undefined
+            ? '<span class="text-xs text-casa-muted">Primeiro mês registrado</span>'
+            : m.balanceDeltaFromPrevious >= 0
+              ? `<span class="text-xs font-bold text-casa-green">▲ +${brl.format(m.balanceDeltaFromPrevious)} vs mês anterior</span>`
+              : `<span class="text-xs font-bold text-casa-terra">▼ ${brl.format(m.balanceDeltaFromPrevious)} vs mês anterior</span>`;
 
-        const right = document.createElement('div');
-        right.className = 'flex items-center gap-2 shrink-0';
+          const sharesBadges = (m.memberShares || [])
+            .map((s) => `<span class="px-2.5 py-1 rounded-lg bg-casa-bg border border-casa-border text-xs">👤 ${escapeHtml(s.memberName)}: <strong class="tabular-nums">${brl.format(s.remainingBalance)}</strong></span>`)
+            .join('');
 
-        if (state.editingId === item.id) {
-          const editForm = document.createElement('form');
-          editForm.className = 'flex items-center gap-1.5';
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.inputMode = 'decimal';
-          input.value = item.amount.toFixed(2).replace('.', ',');
-          input.className = 'w-28 rounded-xl bg-casa-bg border border-casa-terra px-3 py-1.5 text-right text-base font-extrabold text-casa-cream tabular-nums outline-none';
+          return `
+            <div class="p-5 rounded-2xl bg-casa-card border border-casa-border space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-extrabold text-casa-cream capitalize">${formatMonthTitle(m.yearMonth)}</h3>
+                  ${deltaHtml}
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="text-right">
+                    <div class="text-xs text-casa-muted">Sobra real do mês</div>
+                    <div class="text-xl font-extrabold tabular-nums ${m.freeBalance >= 0 ? 'text-casa-green' : 'text-casa-terra'}">
+                      ${brl.format(m.freeBalance)}
+                    </div>
+                  </div>
+                  <button type="button" onclick="openMonthFromComparison('${m.yearMonth}')" class="px-3.5 py-2 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-bold text-casa-ochre">
+                    Abrir mês →
+                  </button>
+                </div>
+              </div>
 
-          const saveBtn = document.createElement('button');
-          saveBtn.type = 'submit';
-          saveBtn.className = 'px-3 py-1.5 rounded-xl bg-casa-green text-white text-xs font-extrabold';
-          saveBtn.textContent = 'Salvar';
+              <!-- Barras visuais simples -->
+              <div class="space-y-2 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-casa-muted">Entradas</span>
+                    <strong class="text-casa-cream tabular-nums">${brl.format(m.totalIncome)}</strong>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-casa-bg overflow-hidden">
+                    <div class="h-full bg-casa-green rounded-full" style="width:${incPct}%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-casa-muted">Contas pagas (${m.paidCount}) vs pendentes (${m.pendingCount})</span>
+                    <span class="tabular-nums text-casa-cream">Pagas: <strong>${brl.format(m.paidExpenses)}</strong> • Pendentes: <strong class="text-casa-ochre">${brl.format(m.pendingExpenses)}</strong></span>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-casa-bg overflow-hidden flex">
+                    <div class="h-full bg-casa-terra" style="width:${paidPct}%"></div>
+                    <div class="h-full bg-casa-ochre" style="width:${pendPct}%"></div>
+                  </div>
+                </div>
+              </div>
 
-          editForm.appendChild(input);
-          editForm.appendChild(saveBtn);
-          editForm.addEventListener('submit', async (ev) => {
-            ev.preventDefault();
-            const parsed = roundCents(parseBRLInput(input.value));
-            state.editingId = null;
-            if (parsed >= 0 && parsed !== item.amount) {
-              saveBtn.disabled = true;
-              const msg = `${item.label} ajustado para ${formatBRL(parsed)}`;
-              try {
-                if (type === 'income') {
-                  await patchIncomeOnServer(item.id, { amount: parsed }, msg);
-                } else {
-                  await patchExpenseOnServer(item.id, { amount: parsed }, msg);
-                }
-                return;
-              } catch (_) {}
-            }
-            renderAll();
-          });
-
-          input.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Escape') {
-              state.editingId = null;
-              renderAll();
-            }
-          });
-
-          right.appendChild(editForm);
-          setTimeout(() => { input.focus(); input.select(); }, 20);
-        } else {
-          const valBtn = document.createElement('button');
-          valBtn.type = 'button';
-          valBtn.title = 'Toque para ajustar o valor';
-          valBtn.className = `group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-base font-extrabold tabular-nums transition ${
-            item.highlightEdit
-              ? 'bg-casa-terra/15 text-casa-cream border border-casa-terra/40 hover:bg-casa-terra/25'
-              : 'text-casa-cream hover:bg-casa-elevated border border-transparent hover:border-casa-border'
-          } ${isSimulatedOut ? 'line-through text-casa-muted' : ''}`;
-          valBtn.innerHTML = `
-            <span>${formatBRL(item.amount)}</span>
-            <svg class="w-4 h-4 text-casa-ochre opacity-75 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              <div class="flex flex-wrap gap-2 pt-1">${sharesBadges}</div>
+            </div>
           `;
-          valBtn.addEventListener('click', () => {
-            state.editingId = item.id;
-            renderLists();
-          });
-          right.appendChild(valBtn);
-
-          if (item.removable) {
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.title = 'Apagar item';
-            delBtn.className = 'p-2 rounded-xl text-casa-muted hover:text-casa-terra hover:bg-casa-terra/15 transition';
-            delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
-            delBtn.addEventListener('click', () => deleteItemOnServer(type, item));
-            right.appendChild(delBtn);
-          }
-        }
-
-        row.appendChild(left);
-        row.appendChild(right);
-        body.appendChild(row);
-      });
-
-      return card;
-    }
-
-    // =========================================================================
-    // ABA 2: CABE NO BOLSO? (/api/simulate/purchase)
-    // =========================================================================
-    function updateBuyScopeButtons() {
-      const btnMinha = document.getElementById('scope-minha');
-      const btnUnif = document.getElementById('scope-unificado');
-
-      const activeCls = 'buy-scope-btn rounded-xl p-4 text-left border border-casa-terra bg-casa-terra/15 transition-all';
-      const inactiveCls = 'buy-scope-btn rounded-xl p-4 text-left border border-casa-border bg-casa-bg hover:border-casa-muted transition-all';
-
-      btnMinha.className = state.buyScope === 'minha_parte' ? activeCls : inactiveCls;
-      btnUnif.className = state.buyScope === 'unificado' ? activeCls : inactiveCls;
-    }
-
-    function resetBuySimulatorIdle() {
-      const totals = computeTotals(false);
-      const isMyHalf = state.buyScope === 'minha_parte';
-      const baseBalance = isMyHalf ? totals.myShare : totals.freeBalanceTotal;
-
-      document.getElementById('buy-before').textContent = formatBRL(baseBalance);
-      const afterEl = document.getElementById('buy-after');
-      afterEl.textContent = formatBRL(baseBalance);
-      afterEl.className = 'text-xl font-extrabold text-casa-muted tabular-nums mt-1';
-
-      document.getElementById('buy-percent').textContent = '0,0%';
-      const bar = document.getElementById('buy-bar');
-      bar.style.width = '0%';
-      bar.className = 'h-full rounded-full bg-casa-muted transition-all duration-300';
-
-      const pill = document.getElementById('buy-status-pill');
-      pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-casa-bg text-casa-muted border border-casa-border';
-      pill.textContent = 'Digite um valor';
-
-      document.getElementById('buy-status-message').textContent =
-        'Coloque o valor ao lado para ver na hora se essa compra cabe com folga.';
-
-      document.getElementById('buy-extra-note').textContent = isMyHalf
-        ? `Olhando apenas a sua parte livre (${formatBRL(totals.myShare)}).`
-        : `Olhando o dinheiro livre da casa toda (${formatBRL(totals.freeBalanceTotal)}).`;
-
-      document.getElementById('buy-verdict-card').className =
-        'lg:col-span-6 rounded-2xl bg-casa-card border border-casa-border p-5 sm:p-6 flex flex-col justify-between transition-colors';
-      document.getElementById('btn-confirm-buy').disabled = true;
-    }
-
-    function renderBuySimulationResult(res) {
-      const pct = Number(res.compromisedPercentage || 0);
-      const afterBalance = Number(res.balanceAfter || 0);
-      const isMyHalf = res.scope === 'USER_SHARE';
-      const impactEach = Number(res.purchaseAmount || 0) / 2;
-
-      document.getElementById('buy-before').textContent = formatBRL(res.balanceBefore);
-      const afterEl = document.getElementById('buy-after');
-      afterEl.textContent = formatBRL(afterBalance);
-
-      document.getElementById('buy-percent').textContent = `${Math.min(999, pct).toFixed(1).replace('.', ',')}%`;
-      const bar = document.getElementById('buy-bar');
-      bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-
-      const pill = document.getElementById('buy-status-pill');
-      const msg = document.getElementById('buy-status-message');
-      const extra = document.getElementById('buy-extra-note');
-      const card = document.getElementById('buy-verdict-card');
-      document.getElementById('btn-confirm-buy').disabled = false;
-
-      if (res.semaphore === 'DANGER') {
-        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-casa-terra/25 text-casa-cream border border-casa-terra';
-        pill.textContent = 'Aperta o mês';
-        msg.textContent = res.recommendation;
-        bar.className = 'h-full rounded-full bg-casa-terra transition-all duration-300';
-        afterEl.className = 'text-xl font-extrabold text-casa-terra tabular-nums mt-1';
-        card.className = 'lg:col-span-6 rounded-2xl bg-casa-card border border-casa-terra p-5 sm:p-6 flex flex-col justify-between transition-colors';
-      } else if (res.semaphore === 'CAUTION') {
-        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-casa-ochre/25 text-casa-ochre border border-casa-ochre';
-        pill.textContent = 'Ir com cuidado';
-        msg.textContent = `${res.recommendation} Ainda ficam ${formatBRL(afterBalance)} livres.`;
-        bar.className = 'h-full rounded-full bg-casa-ochre transition-all duration-300';
-        afterEl.className = 'text-xl font-extrabold text-casa-ochre tabular-nums mt-1';
-        card.className = 'lg:col-span-6 rounded-2xl bg-casa-card border border-casa-ochre p-5 sm:p-6 flex flex-col justify-between transition-colors';
-      } else {
-        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-casa-green/25 text-casa-green border border-casa-green';
-        pill.textContent = 'Cabe tranquilo';
-        msg.textContent = res.recommendation;
-        bar.className = 'h-full rounded-full bg-casa-green transition-all duration-300';
-        afterEl.className = 'text-xl font-extrabold text-casa-green tabular-nums mt-1';
-        card.className = 'lg:col-span-6 rounded-2xl bg-casa-card border border-casa-green p-5 sm:p-6 flex flex-col justify-between transition-colors';
-      }
-
-      extra.textContent = isMyHalf
-        ? `A parte de ${state.partnerName} (${formatBRL(res.newMotherShare)}) continua inteirinha.`
-        : `Dividindo pelos dois: ${formatBRL(impactEach)} pra cada um.`;
-    }
-
-    function updateBuySimulator(immediate = false) {
-      updateBuyScopeButtons();
-      const rawVal = document.getElementById('buy-value').value;
-      const value = roundCents(parseBRLInput(rawVal));
-
-      clearTimeout(buySimTimer);
-      if (!value || value <= 0 || state.loading) {
-        buySimReqSeq++;
-        resetBuySimulatorIdle();
-        return;
-      }
-
-      const seq = ++buySimReqSeq;
-      const runFetch = async () => {
-        try {
-          const desc = document.getElementById('buy-desc').value.trim() || 'Compra planejada';
-          const res = await apiRequest('/api/simulate/purchase', {
-            method: 'POST',
-            body: JSON.stringify({
-              yearMonth: state.yearMonth,
-              description: desc,
-              amount: value,
-              scope: mapScopeUiToEnum(state.buyScope)
-            })
-          });
-          if (seq === buySimReqSeq) renderBuySimulationResult(res);
-        } catch (err) {
-          if (seq === buySimReqSeq) showToast(err.message, 'info');
-        }
-      };
-
-      if (immediate) runFetch();
-      else buySimTimer = setTimeout(runFetch, 120);
-    }
-
-    // =========================================================================
-    // ABA 3: PLANOS PRO FUTURO (/api/simulate/salary)
-    // =========================================================================
-    function renderFutureSimulationResult(res, effectiveMomDisplay) {
-      document.getElementById('fut-my-salary-val').textContent = formatBRL(res.simulatedUserSalary);
-      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomDisplay);
-
-      const todayBalance = Number(res.currentFreeBalance || 0);
-      const futureBalance = Number(res.simulatedFreeBalance || 0);
-      const todayEach = Number(res.currentUserShare || 0);
-      const futureEach = Number(res.simulatedUserShare || 0);
-      const totalDelta = Number(res.totalExtraGain || 0);
-      const myDelta = Number(res.userExtraGain || 0);
-
-      document.getElementById('fut-today-balance').textContent = formatBRL(todayBalance);
-      document.getElementById('fut-future-balance').textContent = formatBRL(futureBalance);
-      document.getElementById('fut-today-each').textContent = formatBRL(todayEach);
-      document.getElementById('fut-future-each').textContent = formatBRL(futureEach);
-
-      const deltaBadge = document.getElementById('fut-delta-badge');
-      const sign = totalDelta >= 0 ? '+' : '';
-      deltaBadge.textContent = `${sign}${formatBRL(totalDelta)}/mês`;
-      deltaBadge.className = totalDelta >= 0
-        ? 'px-3 py-1 rounded-lg bg-casa-green/20 text-casa-green text-xs font-extrabold tabular-nums'
-        : 'px-3 py-1 rounded-lg bg-casa-terra/20 text-casa-terra text-xs font-extrabold tabular-nums';
-
-      const maxBar = Math.max(Math.abs(todayBalance), Math.abs(futureBalance), 1);
-      document.getElementById('fut-bar-today').style.width = `${Math.max(4, (Math.max(0, todayBalance) / maxBar) * 100)}%`;
-      document.getElementById('fut-bar-future').style.width = `${Math.max(4, (Math.max(0, futureBalance) / maxBar) * 100)}%`;
-
-      const alloc = res.allocation503020 || {};
-      const subtitleEl = document.getElementById('fut-alloc-subtitle');
-
-      if (myDelta > 0) {
-        subtitleEl.textContent = `Usando os +${formatBRL(myDelta)} extras da sua metade todo mês:`;
-        document.getElementById('alloc-50').textContent = `${formatBRL(alloc.emergencyReserve50)}/mês`;
-        document.getElementById('alloc-50-year').textContent = `Em 1 ano: ${formatBRL(alloc.emergencyReserveAnnual)} guardados com tranquilidade`;
-        document.getElementById('alloc-30').textContent = `${formatBRL(alloc.goalsAndInstallments30)}/mês`;
-        document.getElementById('alloc-20').textContent = `${formatBRL(alloc.leisure20)}/mês`;
-      } else {
-        const fallbackBase = Math.max(0, futureEach);
-        const p50 = fallbackBase * 0.5;
-        subtitleEl.textContent = `Suba a barra de renda para planejar um ganho extra (mostrando sobre ${formatBRL(fallbackBase)}):`;
-        document.getElementById('alloc-50').textContent = `${formatBRL(p50)}/mês`;
-        document.getElementById('alloc-50-year').textContent = `Em 1 ano: ${formatBRL(p50 * 12)} guardados com tranquilidade`;
-        document.getElementById('alloc-30').textContent = `${formatBRL(fallbackBase * 0.3)}/mês`;
-        document.getElementById('alloc-20').textContent = `${formatBRL(fallbackBase * 0.2)}/mês`;
-      }
-    }
-
-    function updateFutureSimulator(immediate = false) {
-      const myFutureSalary = roundCents(parseFloat(document.getElementById('slider-my-salary').value) || 2500);
-      const momFutureIncome = roundCents(parseFloat(document.getElementById('slider-mom-income').value) || 2500);
-      const noBankDiscount = document.getElementById('fut-no-bank-discount').checked;
-      const noInstallments = document.getElementById('fut-no-installments').checked;
-
-      const bankBonus = noBankDiscount ? 600 : 0;
-      const effectiveMomDisplay = momFutureIncome + bankBonus;
-      document.getElementById('fut-my-salary-val').textContent = formatBRL(myFutureSalary);
-      document.getElementById('fut-mom-income-val').textContent = formatBRL(effectiveMomDisplay);
-
-      if (state.loading) return;
-
-      clearTimeout(futureSimTimer);
-      const seq = ++futureSimReqSeq;
-
-      const runFetch = async () => {
-        try {
-          const res = await apiRequest('/api/simulate/salary', {
-            method: 'POST',
-            body: JSON.stringify({
-              yearMonth: state.yearMonth,
-              newUserSalary: myFutureSalary,
-              newMotherCashIncome: momFutureIncome,
-              removeBankDiscount: noBankDiscount,
-              excludeInstallments: noInstallments
-            })
-          });
-          if (seq === futureSimReqSeq) renderFutureSimulationResult(res, effectiveMomDisplay);
-        } catch (err) {
-          if (seq === futureSimReqSeq) showToast(err.message, 'info');
-        }
-      };
-
-      if (immediate) runFetch();
-      else futureSimTimer = setTimeout(runFetch, 100);
-    }
-
-    // =========================================================================
-    // ABA 4: CONVERSAR COM IA (/api/chat + CACHE + AUTO-SYNC)
-    // =========================================================================
-    async function askGeminiAdvisor(userText) {
-      return apiRequest('/api/chat', {
-        method: 'POST',
-        body: JSON.stringify({
-          yearMonth: state.yearMonth,
-          message: userText
-        })
-      });
-    }
-
-    function formatSimpleMarkdown(text) {
-      return escapeHtml(text)
-        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-casa-cream font-extrabold">$1</strong>')
-        .replace(/\n/g, '<br>');
-    }
-
-    function appendChatMessage(role, content, cached = false) {
-      const container = document.getElementById('chat-messages');
-      const wrapper = document.createElement('div');
-      wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-in`;
-
-      const bubble = document.createElement('div');
-      bubble.className = role === 'user'
-        ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-md bg-casa-terra text-white px-4 py-3.5 text-base leading-relaxed shadow-md'
-        : 'max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-bl-md bg-casa-bg border border-casa-border text-casa-cream px-4 py-3.5 text-base leading-relaxed';
-
-      let html = role === 'user' ? escapeHtml(content) : formatSimpleMarkdown(content);
-      if (role === 'ai' && cached) {
-        html += `<div class="mt-2 pt-2 border-t border-casa-border text-[11px] font-semibold text-casa-ochre">⚡ Resposta instantânea (cache da sua casa)</div>`;
-      }
-      bubble.innerHTML = html;
-
-      wrapper.appendChild(bubble);
-      container.appendChild(wrapper);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function appendTypingIndicator() {
-      const container = document.getElementById('chat-messages');
-      const el = document.createElement('div');
-      el.id = 'typing-indicator';
-      el.className = 'flex justify-start animate-in';
-      el.innerHTML = `
-        <div class="rounded-2xl rounded-bl-md bg-casa-bg border border-casa-border px-4 py-3.5 flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-casa-ochre dot-1"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-casa-ochre dot-2"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-casa-ochre dot-3"></span>
-        </div>
-      `;
-      container.appendChild(el);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    async function handleSendMessage(text) {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-
-      const sendBtn = document.getElementById('chat-send-btn');
-      appendChatMessage('user', trimmed);
-      document.getElementById('chat-input').value = '';
-      appendTypingIndicator();
-      sendBtn.disabled = true;
-
-      try {
-        const chatRes = await askGeminiAdvisor(trimmed);
-        const typing = document.getElementById('typing-indicator');
-        if (typing) typing.remove();
-
-        if (chatRes.budgetMutated) {
-          await loadBudgetFromServer({ initChat: false });
-          showToast('Contas atualizadas na tela pela conversa!');
-        }
-        appendChatMessage('ai', chatRes.reply, Boolean(chatRes.cached));
+        }).join('');
       } catch (err) {
-        const typing = document.getElementById('typing-indicator');
-        if (typing) typing.remove();
-        showToast(err.message, 'info');
-        appendChatMessage('ai', `**Aviso:** ${err.message}`);
-      } finally {
-        sendBtn.disabled = false;
+        showToast(err.message);
       }
     }
 
-    function initChatWelcome() {
-      const container = document.getElementById('chat-messages');
-      container.innerHTML = '';
-      const t = computeTotals(false);
-      const isEmpty = state.incomes.length === 0 && state.expenses.length === 0;
-      const welcomeMsg = isEmpty
-        ? `Olá, **${state.displayName}**! Que alegria ver você e **${state.partnerName}** organizando a casa em união.\n\nA conta de vocês começa limpinha e zerada. Pode cadastrar as primeiras entradas no painel ou me pedir por aqui (ex: *"Lança a conta de luz de R$ 180"*).`
-        : `Olá, **${state.displayName}**! Estou acompanhando as contas da casa com **${state.partnerName}**.\n\nHoje o dinheiro livre está em **${formatBRL(t.freeBalanceTotal)}** (**${formatBRL(t.myShare)}** pra você e **${formatBRL(t.momShare)}** pra ${state.partnerName}). Como posso ajudar?`;
-      appendChatMessage('ai', welcomeMsg);
+    window.openMonthFromComparison = async (ym) => {
+      switchTab('casa');
+      await loadBudget(ym);
+    };
+
+    // Modal de Moradores Dinâmicos
+    function renderMembersModalList(members) {
+      const container = document.getElementById('modal-members-list');
+      container.innerHTML = members.map((m) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-casa-bg border border-casa-border">
+          <span class="text-sm font-bold text-casa-cream">👤 ${escapeHtml(m.name)}</span>
+          ${members.length > 1
+            ? `<button type="button" onclick="removeFamilyMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-casa-card hover:bg-casa-elevated border border-casa-border text-xs font-bold text-casa-terra">Remover</button>`
+            : '<span class="text-[11px] text-casa-muted">Morador principal</span>'}
+        </div>
+      `).join('');
     }
 
-    // =========================================================================
-    // MODAL COM ATALHOS INTELIGENTES E AUTOCOMPLETE
-    // =========================================================================
-    function renderModalShortcuts(type) {
-      const wrap = document.getElementById('modal-shortcuts');
-      wrap.innerHTML = '';
-      const items = type === 'income' ? INCOME_SHORTCUTS : EXPENSE_SHORTCUTS;
-      items.forEach(sc => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-3 py-1.5 rounded-xl bg-casa-bg hover:bg-casa-elevated border border-casa-border text-xs font-semibold text-casa-cream transition';
-        btn.textContent = sc.label;
-        btn.addEventListener('click', () => {
-          document.getElementById('new-label').value = sc.label;
-          if (type === 'expense' && sc.cat) {
-            document.getElementById('new-category').value = sc.cat;
-          }
-          if (type === 'income' && sc.kind) {
-            document.getElementById('new-income-kind').value = sc.kind;
-          }
-          document.getElementById('new-amount').focus();
+    window.removeFamilyMember = async (memberId) => {
+      try {
+        const data = await apiFetch(`/api/family/members/${memberId}?yearMonth=${currentYearMonth}`, {
+          method: 'DELETE'
         });
-        wrap.appendChild(btn);
-      });
-    }
-
-    function setModalType(type) {
-      state.modalType = type;
-      document.querySelectorAll('.modal-type-btn').forEach(btn => {
-        const active = btn.dataset.type === type;
-        btn.className = active
-          ? 'modal-type-btn py-2.5 rounded-lg text-sm font-extrabold bg-casa-terra text-white transition'
-          : 'modal-type-btn py-2.5 rounded-lg text-sm font-semibold text-casa-muted hover:text-casa-cream transition';
-      });
-      document.getElementById('modal-category-wrap').classList.toggle('hidden', type === 'income');
-      document.getElementById('modal-scope-wrap').classList.toggle('hidden', type === 'income');
-      document.getElementById('modal-income-type-wrap').classList.toggle('hidden', type !== 'income');
-      renderModalShortcuts(type);
-    }
-
-    function openModalWithPreset({ type = 'expense', label = '', category = 'Moradia, Educação & Essenciais', incomeKind = 'USER_CASH' } = {}) {
-      document.getElementById('new-item-form').reset();
-      setModalType(type);
-      if (label) {
-        document.getElementById('new-label').value = label;
+        renderBudget(data);
+        showToast('Morador removido da casa.');
+      } catch (err) {
+        showToast(err.message);
       }
-      if (type === 'expense' && category) {
-        document.getElementById('new-category').value = category;
-      }
-      if (type === 'income' && incomeKind) {
-        document.getElementById('new-income-kind').value = incomeKind;
-      }
-      document.getElementById('modal-overlay').classList.remove('hidden');
-      setTimeout(() => {
-        if (label) document.getElementById('new-amount').focus();
-        else document.getElementById('new-label').focus();
-      }, 40);
-    }
+    };
 
-    function closeModal() {
-      document.getElementById('modal-overlay').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // EVENT LISTENERS & INICIALIZAÇÃO
-    // =========================================================================
+    // Listeners e Formulários
     document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      switchTab('casa');
+
+      // Navegação de Mês/Ano
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        loadBudget(shiftYearMonth(currentYearMonth, -1));
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        loadBudget(shiftYearMonth(currentYearMonth, 1));
+      });
+      document.getElementById('month-picker').addEventListener('change', (e) => {
+        if (e.target.value) loadBudget(e.target.value);
       });
 
-      // Undo / Redo botões + teclado (Ctrl+Z / Ctrl+Shift+Z)
+      // Copiar contas fixas do mês passado
+      document.getElementById('btn-copy-fixed').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch(`/api/budget/${currentYearMonth}/copy-previous-fixed`, {
+            method: 'POST'
+          });
+          renderBudget(res.budget);
+          showToast(`${res.copiedCount} conta(s) fixa(s) copiada(s) como não pagas!`);
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      document.getElementById('btn-go-batch-ai').addEventListener('click', () => {
+        switchTab('consultor');
+        document.getElementById('chat-input').focus();
+      });
+
+      // Troca dos 2 Modos de Divisão
+      document.querySelectorAll('.split-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            const data = await apiFetch('/api/family/split-mode', {
+              method: 'PATCH',
+              body: JSON.stringify({ splitMode: btn.dataset.mode, yearMonth: currentYearMonth })
+            });
+            renderBudget(data);
+            showToast(`Modo alterado para ${data.splitModeLabel}!`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      });
+
+      document.getElementById('toggle-projection').addEventListener('change', () => {
+        if (currentBudget) renderBudget(currentBudget);
+      });
+
+      // Atalhos rápidos de contas
+      document.querySelectorAll('.quick-bill-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.getElementById('expense-desc').value = chip.dataset.quickBill;
+          document.getElementById('expense-category').value = chip.dataset.quickCat;
+          document.getElementById('expense-amount').focus();
+        });
+      });
+
+      // Adicionar Entrada
+      document.getElementById('form-add-income').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const description = document.getElementById('income-desc').value.trim();
+        const amount = Number(document.getElementById('income-amount').value);
+        const memberId = document.getElementById('income-member').value;
+        const type = document.getElementById('income-type').value;
+        const rawDay = document.getElementById('income-day').value;
+        const receiptDay = rawDay ? Number(rawDay) : null;
+
+        try {
+          await apiFetch('/api/incomes', {
+            method: 'POST',
+            body: JSON.stringify({
+              yearMonth: currentYearMonth,
+              description,
+              amount,
+              memberId,
+              type,
+              receiptDay,
+              received: false
+            })
+          });
+          document.getElementById('income-desc').value = '';
+          document.getElementById('income-amount').value = '';
+          document.getElementById('income-day').value = '';
+          await loadBudget(currentYearMonth);
+          showToast('Entrada adicionada!');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Adicionar Conta
+      document.getElementById('form-add-expense').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const description = document.getElementById('expense-desc').value.trim();
+        const amount = Number(document.getElementById('expense-amount').value);
+        const memberId = document.getElementById('expense-member').value;
+        const rawDue = document.getElementById('expense-due-day').value;
+        const dueDay = rawDue ? Number(rawDue) : null;
+        const category = document.getElementById('expense-category').value;
+        const recurring = document.getElementById('expense-recurring').checked;
+        const excludeInProjection = document.getElementById('expense-exclude-proj').checked;
+
+        try {
+          await apiFetch('/api/expenses', {
+            method: 'POST',
+            body: JSON.stringify({
+              yearMonth: currentYearMonth,
+              description,
+              amount,
+              category,
+              scope: 'UNIFIED',
+              memberId,
+              dueDay,
+              recurring,
+              paid: false,
+              excludeInProjection
+            })
+          });
+          document.getElementById('expense-desc').value = '';
+          document.getElementById('expense-amount').value = '';
+          document.getElementById('expense-due-day').value = '';
+          document.getElementById('expense-exclude-proj').checked = false;
+          await loadBudget(currentYearMonth);
+          showToast('Conta adicionada!');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Desfazer / Refazer + Atalhos de teclado
       document.getElementById('btn-undo').addEventListener('click', performUndo);
       document.getElementById('btn-redo').addEventListener('click', performRedo);
       document.getElementById('mobile-btn-undo').addEventListener('click', performUndo);
       document.getElementById('mobile-btn-redo').addEventListener('click', performRedo);
+      document.getElementById('btn-undo-batch').addEventListener('click', performUndo);
+      document.getElementById('btn-close-batch-banner').addEventListener('click', () => {
+        document.getElementById('batch-created-banner').classList.add('hidden');
+      });
 
       document.addEventListener('keydown', (e) => {
-        const tag = (e.target?.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
           e.preventDefault();
           if (e.shiftKey) performRedo();
           else performUndo();
         }
       });
 
-      document.getElementById('toggle-projection').addEventListener('change', (e) => {
-        state.projectWithout3Installments = e.target.checked;
-        renderAll();
+      // Modal de Moradores
+      const openMembersModal = () => document.getElementById('members-modal').classList.remove('hidden');
+      const closeMembersModal = () => document.getElementById('members-modal').classList.add('hidden');
+      document.getElementById('btn-open-members-top').addEventListener('click', openMembersModal);
+      document.getElementById('btn-open-members-sidebar').addEventListener('click', openMembersModal);
+      document.getElementById('mobile-btn-members').addEventListener('click', openMembersModal);
+      document.getElementById('btn-close-members-modal').addEventListener('click', closeMembersModal);
+
+      document.getElementById('form-add-member').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-member-name');
+        const name = input.value.trim();
+        if (!name) return;
+        try {
+          const data = await apiFetch('/api/family/members', {
+            method: 'POST',
+            body: JSON.stringify({ name, yearMonth: currentYearMonth })
+          });
+          input.value = '';
+          renderBudget(data);
+          showToast(`Morador "${name}" adicionado!`);
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
-      // Botões da tela guiada inicial (casa zerada)
-      document.querySelectorAll('.preset-starter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pType = btn.dataset.presetType;
-          const pLabel = btn.dataset.presetLabel || '';
-          const pCat = btn.dataset.presetCat || 'Moradia, Educação & Essenciais';
-          if (pType === 'va') {
-            openModalWithPreset({ type: 'income', label: pLabel, incomeKind: 'VA' });
-          } else if (pType === 'income') {
-            const kind = /m[aã]e/i.test(pLabel) ? 'MOTHER_CASH' : 'USER_CASH';
-            openModalWithPreset({ type: 'income', label: pLabel, incomeKind: kind });
-          } else {
-            openModalWithPreset({ type: 'expense', label: pLabel, category: pCat });
-          }
-        });
+      document.getElementById('btn-refresh-comparison').addEventListener('click', loadComparison);
+
+      // Simulador Cabe no Bolso?
+      document.getElementById('form-sim-purchase').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const description = document.getElementById('sim-purchase-desc').value.trim();
+        const amount = Number(document.getElementById('sim-purchase-amount').value);
+        const scope = document.getElementById('sim-purchase-scope').value;
+        try {
+          const res = await apiFetch('/api/simulate/purchase', {
+            method: 'POST',
+            body: JSON.stringify({ yearMonth: currentYearMonth, description, amount, scope })
+          });
+          const box = document.getElementById('sim-purchase-result');
+          const badgeMap = {
+            SAFE: '🟢 Tranquilo para comprar',
+            CAUTION: '🟡 Cabe, mas exige atenção',
+            DANGER: '🔴 Melhor esperar ou conversar juntos'
+          };
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="text-base font-extrabold text-casa-cream">${badgeMap[res.semaphore] || res.semaphore}</div>
+            <p class="text-sm text-casa-muted">${escapeHtml(res.recommendation)}</p>
+            <div class="text-xs text-casa-cream pt-1 tabular-nums">
+              Saldo antes: <strong>${brl.format(res.balanceBefore)}</strong> → Saldo depois: <strong>${brl.format(res.balanceAfter)}</strong> (${res.compromisedPercentage}% usado)
+            </div>
+          `;
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
-      // Atalhos rápidos da barra inline
-      document.querySelectorAll('.quick-account-chip').forEach(chip => {
+      // Simulador Planos pro Futuro
+      document.getElementById('form-sim-salary').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newUserSalary = Number(document.getElementById('sim-new-salary').value);
+        const rawMother = document.getElementById('sim-mother-income').value;
+        const newMotherCashIncome = rawMother ? Number(rawMother) : null;
+        const excludeInstallments = document.getElementById('sim-exclude-inst').checked;
+        try {
+          const res = await apiFetch('/api/simulate/salary', {
+            method: 'POST',
+            body: JSON.stringify({
+              yearMonth: currentYearMonth,
+              newUserSalary,
+              newMotherCashIncome,
+              removeBankDiscount: false,
+              excludeInstallments
+            })
+          });
+          const box = document.getElementById('sim-salary-result');
+          const plan = res.allocation503020;
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="text-base font-extrabold text-casa-green tabular-nums">
+              Nova sobra da casa: ${brl.format(res.simulatedFreeBalance)} (ganho extra de ${brl.format(res.totalExtraGain)})
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1">
+              <div class="p-3 rounded-xl bg-casa-card border border-casa-border">
+                <div class="text-casa-muted">50% Guardar p/ imprevistos</div>
+                <div class="text-base font-extrabold text-casa-green tabular-nums mt-0.5">${brl.format(plan.emergencyReserve50)}/mês</div>
+                <div class="text-[11px] text-casa-muted">Em 1 ano: ${brl.format(plan.emergencyReserveAnnual)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-casa-card border border-casa-border">
+                <div class="text-casa-muted">30% Sonhos e metas</div>
+                <div class="text-base font-extrabold text-casa-ochre tabular-nums mt-0.5">${brl.format(plan.goalsAndInstallments30)}/mês</div>
+              </div>
+              <div class="p-3 rounded-xl bg-casa-card border border-casa-border">
+                <div class="text-casa-muted">20% Lazer em família</div>
+                <div class="text-base font-extrabold text-casa-cream tabular-nums mt-0.5">${brl.format(plan.leisure20)}/mês</div>
+              </div>
+            </div>
+          `;
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Chat com Ajudante IA + Lançamento em Lote + Navegação Automática
+      document.querySelectorAll('.chat-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
-          document.getElementById('quick-inline-label').value = chip.dataset.quickAccount;
-          document.getElementById('quick-inline-amount').focus();
+          document.getElementById('chat-input').value = chip.dataset.chatPrompt;
+          document.getElementById('chat-input').focus();
         });
       });
 
-      // Formulário rápido inline com autocomplete
-      document.getElementById('quick-inline-form').addEventListener('submit', async (e) => {
+      document.getElementById('form-chat').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const label = document.getElementById('quick-inline-label').value.trim();
-        const amount = roundCents(parseBRLInput(document.getElementById('quick-inline-amount').value));
-        const scopeUi = document.getElementById('quick-inline-scope').value;
+        const input = document.getElementById('chat-input');
+        const message = input.value.trim();
+        if (!message) return;
 
-        if (!label || amount <= 0) {
-          showToast('Preencha o nome e um valor maior que zero.', 'info');
-          return;
-        }
+        const chatBox = document.getElementById('chat-messages');
+        chatBox.insertAdjacentHTML('beforeend', `
+          <div class="ml-auto p-3.5 rounded-2xl bg-casa-terra text-white text-sm max-w-xl">
+            ${escapeHtml(message)}
+          </div>
+        `);
+        input.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
 
-        const isIncomeAuto = /sal[aá]rio|vale alimenta|aposentadoria|pens[aã]o|renda extra/i.test(label);
-        if (isIncomeAuto) {
-          await createIncomeOnServer({ description: label, amount });
-        } else {
-          await createExpenseOnServer({
-            description: label,
-            amount,
-            categoryLabel: 'Moradia, Educação & Essenciais',
-            scopeUi
-          });
-        }
-        document.getElementById('quick-inline-label').value = '';
-        document.getElementById('quick-inline-amount').value = '';
-        showToast(`"${label}" (${formatBRL(amount)}) salvo!`);
-      });
+        const btn = document.getElementById('btn-send-chat');
+        btn.disabled = true;
+        btn.textContent = 'Organizando...';
 
-      // Modal completo
-      document.getElementById('btn-open-modal').addEventListener('click', () => openModalWithPreset());
-      document.getElementById('mobile-quick-add').addEventListener('click', () => openModalWithPreset());
-      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-      document.getElementById('modal-overlay').addEventListener('click', (e) => {
-        if (e.target.id === 'modal-overlay') closeModal();
-      });
-
-      document.querySelectorAll('.modal-type-btn').forEach(btn => {
-        btn.addEventListener('click', () => setModalType(btn.dataset.type));
-      });
-
-      document.getElementById('new-item-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const label = document.getElementById('new-label').value.trim();
-        const amount = roundCents(parseBRLInput(document.getElementById('new-amount').value));
-        const note = document.getElementById('new-note').value.trim();
-
-        if (!label || amount <= 0) {
-          showToast('Informe um nome e um valor maior que zero.', 'info');
-          return;
-        }
-
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        submitBtn.disabled = true;
         try {
-          if (state.modalType === 'income') {
-            await createIncomeOnServer({
-              description: label,
-              amount,
-              kind: document.getElementById('new-income-kind').value,
-              note
-            });
-          } else {
-            await createExpenseOnServer({
-              description: label,
-              amount,
-              categoryLabel: document.getElementById('new-category').value,
-              scopeUi: document.getElementById('new-scope').value,
-              excludeInProjection: document.getElementById('new-exclude-proj').checked,
-              note
-            });
+          const resp = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ yearMonth: currentYearMonth, message })
+          });
+
+          if (resp.status === 401) {
+            window.location.href = '/login';
+            return;
           }
-          closeModal();
-          setActiveTab('painel');
-          showToast(`"${label}" (${formatBRL(amount)}) adicionado!`);
-        } finally {
-          submitBtn.disabled = false;
-        }
-      });
 
-      // Aba 2: Cabe no Bolso?
-      document.getElementById('buy-value').addEventListener('input', () => updateBuySimulator(false));
-      document.getElementById('scope-minha').addEventListener('click', () => {
-        state.buyScope = 'minha_parte';
-        updateBuySimulator(true);
-      });
-      document.getElementById('scope-unificado').addEventListener('click', () => {
-        state.buyScope = 'unificado';
-        updateBuySimulator(true);
-      });
-      document.querySelectorAll('.quick-buy-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('buy-value').value = Number(btn.dataset.quickVal).toFixed(2).replace('.', ',');
-          updateBuySimulator(true);
-        });
-      });
+          let data;
+          if (resp.ok) {
+            data = await resp.json();
+          } else {
+            data = {
+              reply: 'Nosso Ajudante está indisponível no momento, mas fique tranquilo: suas contas e divisões continuam funcionando normalmente na tela Nossa Casa!',
+              budgetMutated: false
+            };
+          }
 
-      document.getElementById('btn-confirm-buy').addEventListener('click', async () => {
-        const desc = document.getElementById('buy-desc').value.trim() || 'Compra planejada';
-        const val = roundCents(parseBRLInput(document.getElementById('buy-value').value));
-        if (val <= 0) return;
+          chatBox.insertAdjacentHTML('beforeend', `
+            <div class="p-3.5 rounded-2xl bg-casa-card border border-casa-border text-sm text-casa-cream max-w-xl whitespace-pre-line">
+              ${escapeHtml(data.reply)}
+            </div>
+          `);
+          chatBox.scrollTop = chatBox.scrollHeight;
 
-        const confirmBtn = document.getElementById('btn-confirm-buy');
-        confirmBtn.disabled = true;
-        try {
-          await createExpenseOnServer({
-            description: desc,
-            amount: val,
-            categoryLabel: 'Compras & Parcelamentos',
-            scopeUi: state.buyScope,
-            note: state.buyScope === 'minha_parte' ? 'Descontado só da sua parte' : 'Dividido pela casa'
-          });
-          document.getElementById('buy-desc').value = '';
-          document.getElementById('buy-value').value = '';
-          showToast(`"${desc}" (${formatBRL(val)}) anotado nas contas!`);
-          setActiveTab('painel');
+          if (data.budgetMutated) {
+            await loadBudget(currentYearMonth);
+          }
+
+          if (data.navigateTo === 'casa') {
+            switchTab('casa');
+            if (Array.isArray(data.createdItems) && data.createdItems.length > 0) {
+              const banner = document.getElementById('batch-created-banner');
+              const list = document.getElementById('batch-created-list');
+              list.innerHTML = data.createdItems.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+              banner.classList.remove('hidden');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }
         } catch (_) {
-          confirmBtn.disabled = false;
+          chatBox.insertAdjacentHTML('beforeend', `
+            <div class="p-3.5 rounded-2xl bg-casa-card border border-casa-ochre/60 text-sm text-casa-cream max-w-xl">
+              Nosso Ajudante está indisponível no momento, mas suas contas continuam funcionando normalmente na aba Nossa Casa!
+            </div>
+          `);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Enviar';
         }
       });
 
-      // Aba 3: Planos pro Futuro
-      ['slider-my-salary', 'slider-mom-income'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => updateFutureSimulator(false));
-        document.getElementById(id).addEventListener('change', () => updateFutureSimulator(true));
-      });
-      ['fut-no-bank-discount', 'fut-no-installments'].forEach(id => {
-        document.getElementById(id).addEventListener('change', () => updateFutureSimulator(true));
-      });
-
-      // Aba 4: Conversar com IA
-      document.getElementById('chat-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleSendMessage(document.getElementById('chat-input').value);
-      });
-      document.querySelectorAll('.chat-chip').forEach(chip => {
-        chip.addEventListener('click', () => handleSendMessage(chip.textContent));
-      });
-      document.getElementById('btn-clear-chat').addEventListener('click', initChatWelcome);
-
-      setActiveTab('painel');
-      loadBudgetFromServer();
+      loadBudget(currentYearMonth).catch((err) => showToast(err.message));
     });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>

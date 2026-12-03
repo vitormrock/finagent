@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Representa uma entrada financeira mensal (salário, extra ou Vale Alimentação).
+ * Representa uma entrada financeira mensal (salário, extra ou Vale Alimentação),
+ * associada a um morador específico (memberId) ou à opção "Da Casa" (memberId == null).
  */
 public record IncomeEntry(
         String id,
@@ -14,6 +15,7 @@ public record IncomeEntry(
         Integer receiptDay,
         IncomeType type,
         PersonOwner owner,
+        String memberId,
         boolean received,
         String note
 ) {
@@ -32,6 +34,29 @@ public record IncomeEntry(
         if (originalAmount != null) {
             originalAmount = Money.scale(originalAmount);
         }
+        if (receiptDay != null && (receiptDay < 1 || receiptDay > 31)) {
+            throw new IllegalArgumentException("O dia de recebimento deve estar entre 1 e 31");
+        }
+        if (memberId != null) {
+            String trimmed = memberId.trim();
+            memberId = (trimmed.isEmpty() || FamilyAccount.HOUSE_SHARED_KEY.equalsIgnoreCase(trimmed))
+                    ? null
+                    : trimmed;
+        }
         note = note == null ? "" : note;
+    }
+
+    public IncomeEntry(
+            String id,
+            String description,
+            BigDecimal amount,
+            BigDecimal originalAmount,
+            Integer receiptDay,
+            IncomeType type,
+            PersonOwner owner,
+            boolean received,
+            String note
+    ) {
+        this(id, description, amount, originalAmount, receiptDay, type, owner, null, received, note);
     }
 }

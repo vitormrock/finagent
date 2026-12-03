@@ -41,6 +41,13 @@ public final class Money {
         return scale(value).divide(TWO, SCALE, ROUNDING);
     }
 
+    public static BigDecimal divideByCount(BigDecimal value, int count) {
+        if (count <= 0) {
+            return ZERO;
+        }
+        return scale(value).divide(BigDecimal.valueOf(count), SCALE, ROUNDING);
+    }
+
     public static BigDecimal multiply(BigDecimal value, BigDecimal factor) {
         return scale(value).multiply(factor).setScale(SCALE, ROUNDING);
     }

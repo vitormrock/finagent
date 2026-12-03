@@ -7,12 +7,16 @@ import com.vitormrock.finagent.domain.ExpenseCategory;
 import com.vitormrock.finagent.domain.ExpenseEntry;
 import com.vitormrock.finagent.domain.ExpenseGroup;
 import com.vitormrock.finagent.domain.ExpenseScope;
+import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.domain.FamilyMember;
 import com.vitormrock.finagent.domain.FoodVoucherAllocation;
 import com.vitormrock.finagent.domain.HistoryState;
 import com.vitormrock.finagent.domain.IncomeEntry;
 import com.vitormrock.finagent.domain.IncomeType;
+import com.vitormrock.finagent.domain.MemberShareSummary;
 import com.vitormrock.finagent.domain.PersonOwner;
 import com.vitormrock.finagent.domain.ProjectionSummary;
+import com.vitormrock.finagent.domain.SplitMode;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -20,13 +24,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DTO de resposta do contrato GET /api/budget/{yearMonth}, incluindo nomes da família
- * e estado atual de Desfazer/Refazer (Lista Duplamente Encadeada).
+ * DTO de resposta do contrato GET /api/budget/{yearMonth}, incluindo moradores dinâmicos,
+ * modo de divisão escolhido, resumo individual por morador e estado de Desfazer/Refazer.
  */
 public record BudgetResponse(
         String yearMonth,
         String displayName,
         String partnerName,
+        SplitMode splitMode,
+        String splitModeLabel,
+        String splitModeDescription,
+        List<FamilyMemberDto> members,
+        List<MemberShareDto> memberShares,
         List<IncomeItemDto> incomes,
         List<ExpenseItemDto> expenses,
         TotalsDto totals,
@@ -36,6 +45,38 @@ public record BudgetResponse(
         HistoryDto history
 ) {
 
+    public record FamilyMemberDto(
+            String id,
+            String name,
+            int sortOrder
+    ) {
+        public static FamilyMemberDto fromDomain(FamilyMember member) {
+            return new FamilyMemberDto(member.id(), member.name(), member.sortOrder());
+        }
+    }
+
+    public record MemberShareDto(
+            String memberId,
+            String memberName,
+            BigDecimal sharePercentage,
+            BigDecimal ownIncome,
+            BigDecimal houseExpenseShare,
+            BigDecimal personalExpenses,
+            BigDecimal remainingBalance
+    ) {
+        public static MemberShareDto fromDomain(MemberShareSummary summary) {
+            return new MemberShareDto(
+                    summary.memberId(),
+                    summary.memberName(),
+                    summary.sharePercentage(),
+                    summary.ownIncome(),
+                    summary.houseExpenseShare(),
+                    summary.personalExpenses(),
+                    summary.remainingBalance()
+            );
+        }
+    }
+
     public record IncomeItemDto(
             String id,
             String description,
@@ -44,10 +85,15 @@ public record BudgetResponse(
             Integer receiptDay,
             IncomeType type,
             PersonOwner owner,
+            String memberId,
+            String memberLabel,
             boolean received,
             String note
     ) {
-        public static IncomeItemDto fromDomain(IncomeEntry entry) {
+        public static IncomeItemDto fromDomain(IncomeEntry entry, Map<String, String> memberNames) {
+            String resolvedLabel = entry.memberId() != null
+                    ? memberNames.getOrDefault(entry.memberId(), FamilyAccount.HOUSE_SHARED_LABEL)
+                    : FamilyAccount.HOUSE_SHARED_LABEL;
             return new IncomeItemDto(
                     entry.id(),
                     entry.description(),
@@ -56,6 +102,8 @@ public record BudgetResponse(
                     entry.receiptDay(),
                     entry.type(),
                     entry.owner(),
+                    entry.memberId(),
+                    resolvedLabel,
                     entry.received(),
                     entry.note()
             );
@@ -70,11 +118,18 @@ public record BudgetResponse(
             ExpenseGroup group,
             String groupLabel,
             ExpenseScope scope,
+            String memberId,
+            String memberLabel,
+            Integer dueDay,
+            boolean recurring,
             boolean paid,
             boolean excludeInProjection,
             String note
     ) {
-        public static ExpenseItemDto fromDomain(ExpenseEntry entry) {
+        public static ExpenseItemDto fromDomain(ExpenseEntry entry, Map<String, String> memberNames) {
+            String resolvedLabel = entry.memberId() != null
+                    ? memberNames.getOrDefault(entry.memberId(), FamilyAccount.HOUSE_SHARED_LABEL)
+                    : FamilyAccount.HOUSE_SHARED_LABEL;
             return new ExpenseItemDto(
                     entry.id(),
                     entry.description(),
@@ -83,6 +138,10 @@ public record BudgetResponse(
                     entry.category().getGroup(),
                     entry.category().getGroup().getLabel(),
                     entry.scope(),
+                    entry.memberId(),
+                    resolvedLabel,
+                    entry.dueDay(),
+                    entry.recurring(),
                     entry.paid(),
                     entry.excludeInProjection(),
                     entry.note()
@@ -157,9 +216,13 @@ public record BudgetResponse(
             BigDecimal projectedSplitEach,
             BigDecimal projectedUserShare,
             BigDecimal projectedMotherShare,
-            BigDecimal monthlyGainPerPerson
+            BigDecimal monthlyGainPerPerson,
+            List<MemberShareDto> projectedMemberShares
     ) {
         public static ProjectionDto fromDomain(ProjectionSummary projection) {
+            List<MemberShareDto> shares = projection.projectedMemberShares().stream()
+                    .map(MemberShareDto::fromDomain)
+                    .toList();
             return new ProjectionDto(
                     projection.excludedInstallmentsTotal(),
                     projection.projectedExpenses(),
@@ -167,7 +230,8 @@ public record BudgetResponse(
                     projection.projectedSplitEach(),
                     projection.projectedUserShare(),
                     projection.projectedMotherShare(),
-                    projection.monthlyGainPerPerson()
+                    projection.monthlyGainPerPerson(),
+                    shares
             );
         }
     }
@@ -192,19 +256,37 @@ public record BudgetResponse(
         BudgetCalculationReport report = overview.report();
         BudgetScenarioResult current = report.current();
 
+        Map<String, String> memberNames = new LinkedHashMap<>();
+        for (FamilyMember member : overview.members()) {
+            memberNames.put(member.id(), member.name());
+        }
+
+        List<FamilyMemberDto> memberDtos = overview.members().stream()
+                .map(FamilyMemberDto::fromDomain)
+                .toList();
+
+        List<MemberShareDto> shareDtos = current.memberShares().stream()
+                .map(MemberShareDto::fromDomain)
+                .toList();
+
         List<IncomeItemDto> incomeItems = overview.budget().incomes().stream()
-                .map(IncomeItemDto::fromDomain)
+                .map(item -> IncomeItemDto.fromDomain(item, memberNames))
                 .toList();
 
         List<ExpenseItemDto> expenseItems = overview.budget().expenses().stream()
                 .filter(ExpenseEntry::active)
-                .map(ExpenseItemDto::fromDomain)
+                .map(item -> ExpenseItemDto.fromDomain(item, memberNames))
                 .toList();
 
         return new BudgetResponse(
                 overview.budget().yearMonth().toString(),
                 overview.displayName(),
                 overview.partnerName(),
+                overview.splitMode(),
+                overview.splitMode().getLabel(),
+                overview.splitMode().getDescription(),
+                memberDtos,
+                shareDtos,
                 incomeItems,
                 expenseItems,
                 TotalsDto.fromDomain(current),

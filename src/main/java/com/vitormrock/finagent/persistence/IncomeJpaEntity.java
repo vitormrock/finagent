@@ -52,6 +52,9 @@ public class IncomeJpaEntity {
     @Column(name = "owner", length = 32, nullable = false)
     private PersonOwner owner;
 
+    @Column(name = "member_id", length = 64)
+    private String memberId;
+
     @Column(name = "received", nullable = false)
     private boolean received;
 
@@ -73,6 +76,7 @@ public class IncomeJpaEntity {
             Integer receiptDay,
             IncomeType type,
             PersonOwner owner,
+            String memberId,
             boolean received,
             String note,
             int sortOrder
@@ -85,6 +89,7 @@ public class IncomeJpaEntity {
         this.receiptDay = receiptDay;
         this.type = type;
         this.owner = owner;
+        this.memberId = memberId;
         this.received = received;
         this.note = note == null ? "" : note;
         this.sortOrder = sortOrder;
@@ -99,6 +104,7 @@ public class IncomeJpaEntity {
                 receiptDay,
                 type,
                 owner,
+                memberId,
                 received,
                 note
         );
@@ -111,6 +117,7 @@ public class IncomeJpaEntity {
         this.receiptDay = updated.receiptDay();
         this.type = updated.type();
         this.owner = updated.owner();
+        this.memberId = updated.memberId();
         this.received = updated.received();
         this.note = updated.note();
     }

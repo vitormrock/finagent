@@ -4,6 +4,8 @@ import com.vitormrock.finagent.domain.IncomeType;
 import com.vitormrock.finagent.domain.PersonOwner;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,7 +14,8 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 
 /**
- * DTO de entrada para criação de nova entrada financeira (POST /api/incomes).
+ * DTO de entrada para criação de nova entrada financeira (POST /api/incomes),
+ * permitindo associar a um morador específico (memberId) ou à opção "Da Casa" ("HOUSE").
  */
 public record CreateIncomeRequest(
         YearMonth yearMonth,
@@ -29,6 +32,13 @@ public record CreateIncomeRequest(
         IncomeType type,
 
         PersonOwner owner,
+
+        @Size(max = 64, message = "O identificador do morador é inválido")
+        String memberId,
+
+        @Min(value = 1, message = "O dia de recebimento deve ser entre 1 e 31")
+        @Max(value = 31, message = "O dia de recebimento deve ser entre 1 e 31")
+        Integer receiptDay,
 
         Boolean received,
 

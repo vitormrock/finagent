@@ -1,6 +1,7 @@
 package com.vitormrock.finagent.domain;
 
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -15,6 +16,10 @@ public interface BudgetRepository {
     }
 
     Optional<MonthlyBudget> findByUserAndYearMonth(String userId, YearMonth yearMonth);
+
+    default List<MonthlyBudget> findAllByUser(String userId) {
+        return List.of();
+    }
 
     Optional<PersistedExpense> findExpenseByIdAndUser(String id, String userId);
 

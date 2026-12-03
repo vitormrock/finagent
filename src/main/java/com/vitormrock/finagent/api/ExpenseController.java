@@ -48,7 +48,11 @@ public class ExpenseController {
                 request.paid(),
                 request.description(),
                 request.note(),
-                request.excludeInProjection()
+                request.excludeInProjection(),
+                request.memberId(),
+                request.memberId() != null,
+                request.dueDay(),
+                request.recurring()
         );
         return ExpenseMutationResponse.fromDomain(result);
     }
@@ -67,6 +71,9 @@ public class ExpenseController {
                 request.amount(),
                 request.category(),
                 request.scope(),
+                request.memberId(),
+                request.dueDay(),
+                request.recurring(),
                 Boolean.TRUE.equals(request.paid()),
                 Boolean.TRUE.equals(request.excludeInProjection()),
                 request.note()

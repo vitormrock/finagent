@@ -3,7 +3,7 @@ package com.vitormrock.finagent.domain;
 import java.util.Optional;
 
 /**
- * Porta de persistência para contas familiares do sistema multi-família.
+ * Porta de persistência para contas familiares e lista dinâmica de moradores.
  */
 public interface FamilyAccountRepository {
 
@@ -14,4 +14,10 @@ public interface FamilyAccountRepository {
     boolean existsByUsername(String username);
 
     FamilyAccount save(FamilyAccount account);
+
+    FamilyAccount addMember(String userId, FamilyMember member);
+
+    FamilyAccount removeMember(String userId, String memberId);
+
+    FamilyAccount updateSplitMode(String userId, SplitMode splitMode);
 }

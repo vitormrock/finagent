@@ -1,12 +1,19 @@
 package com.vitormrock.finagent.persistence;
 
 import com.vitormrock.finagent.domain.FamilyAccount;
+import com.vitormrock.finagent.domain.FamilyMember;
+import com.vitormrock.finagent.domain.SplitMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.List;
 
 @Entity
 @Table(name = "family_users")
@@ -37,6 +44,11 @@ public class FamilyUserJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "split_mode", length = 32, nullable = false)
+    private SplitMode splitMode;
+
     protected FamilyUserJpaEntity() {
     }
 
@@ -48,16 +60,18 @@ public class FamilyUserJpaEntity {
             String partnerName,
             boolean unionTermsAccepted,
             Instant unionTermsAcceptedAt,
-            Instant createdAt
+            Instant createdAt,
+            SplitMode splitMode
     ) {
         this.id = id;
         this.username = username;
         this.passwordHash = passwordHash;
         this.displayName = displayName;
-        this.partnerName = partnerName;
+        this.partnerName = partnerName == null ? "" : partnerName;
         this.unionTermsAccepted = unionTermsAccepted;
         this.unionTermsAcceptedAt = unionTermsAcceptedAt;
         this.createdAt = createdAt != null ? createdAt : Instant.now();
+        this.splitMode = splitMode != null ? splitMode : SplitMode.CAIXA_UNICO;
     }
 
     public static FamilyUserJpaEntity fromDomain(FamilyAccount account) {
@@ -69,11 +83,12 @@ public class FamilyUserJpaEntity {
                 account.partnerName(),
                 account.unionTermsAccepted(),
                 account.unionTermsAcceptedAt(),
-                account.createdAt()
+                account.createdAt(),
+                account.splitMode()
         );
     }
 
-    public FamilyAccount toDomain() {
+    public FamilyAccount toDomain(List<FamilyMember> members) {
         return new FamilyAccount(
                 id,
                 username,
@@ -82,11 +97,24 @@ public class FamilyUserJpaEntity {
                 partnerName,
                 unionTermsAccepted,
                 unionTermsAcceptedAt,
-                createdAt
+                createdAt,
+                splitMode,
+                members
         );
     }
 
     public String getId() {
         return id;
+    }
+
+    public void setSplitMode(SplitMode splitMode) {
+        this.splitMode = splitMode != null ? splitMode : SplitMode.CAIXA_UNICO;
+    }
+
+    public void syncNamesFromMembers(List<FamilyMember> members) {
+        if (members != null && !members.isEmpty()) {
+            this.displayName = members.getFirst().name();
+            this.partnerName = members.size() >= 2 ? members.get(1).name() : "";
+        }
     }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casa-em-dia-shell-v0.6';
+const CACHE_NAME = 'casa-em-dia-shell-v0.7';
 const PUBLIC_ASSETS = [
   '/manifest.json',
   '/icons/icon.svg',
